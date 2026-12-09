@@ -71,6 +71,8 @@
   .vsel{font-size:20px;font-weight:800;padding:6px 0}
   .res.otro{opacity:.6}
   .quien{background:#eef2ff;border:1px solid #c9d4ff;border-radius:10px;padding:8px 10px;margin-top:8px;font-size:14px}
+  .escanea{background:#e8f5ee;border:2px dashed var(--v2);border-radius:12px;padding:12px;margin:6px 0}
+  .alerta-no{background:#f8d7da;border:2px solid var(--r);color:#842029;border-radius:12px;padding:12px;margin:8px 0;font-size:16px;animation:fok .6s}
   .lote{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid #eef1ef}
   .lote:last-child{border-bottom:0}
   .lote>div{flex:1}
@@ -167,7 +169,7 @@
   <div class="card">
     <form onsubmit="event.preventDefault();S.origen='teclado';procesar($('codigo').value)">
       <div class="fila">
-        <input id="codigo" placeholder="Código de barra, SKU o nombre" autocomplete="off" style="flex:4">
+        <input id="codigo" placeholder="Busca por SKU o nombre, o escanea" autocomplete="off" style="flex:4">
         <button type="submit" style="flex:1">🔍</button>
       </div>
     </form>
@@ -237,7 +239,7 @@
 <div id="toast"></div>
 
 <script>
-const APP_VERSION = '2026-12-09f';
+const APP_VERSION = '2026-12-09g';
 // URL /exec de Apps Script. Si queda vacía, cada equipo la pide una vez (o se abre con ?api=URL).
 const API_URL_DEFAULT = 'https://script.google.com/macros/s/AKfycbybVueUltjcBZ4p2NPddyDaxQFZZCWAHb9xdjCm4of-tVun9w0Ux-GPm1NZ7o8C2Rps/exec';
 const PLANO_URL = 'https://inventario-1088.netlify.app/plano.png';
@@ -582,8 +584,9 @@ function procesar(raw, escaner){
   const c = String(raw||'').trim(); if (!c) return;
   $('codigo').value = '';
   const p = resolver(c);
+  const esBarra = escaner || esCodigoBarra(c);
+  if (S.actual && esBarra && S.ird.estado === 'Abierto') return verificar(c, escaner);
   if (p) {
-    const esBarra = escaner || !!S.byBarra[c.replace(/^0+/,'')] || (p.barra && p.barra.replace(/^0+/,'') === c.replace(/^0+/,''));
     if (esBarra && S.ird.estado === 'Abierto') return escaneoSuma(p.cod);
     beep(true); seleccionar(p.cod, true); return;
   }
@@ -616,9 +619,10 @@ function seleccionar(cod, flash, forzar){
     if (t && !forzar) { beep(false); pintarOcupado(cod, t); return; }
     tomarLocal(cod); tomarSrv(cod, forzar);
   }
+  if (S.actual !== cod && S.verif) delete S.verif[cod];
   S.actual = cod; S.vy = null; S.vm = null; S.vsin = false; S.cant = 1; S.confReg = null;
   pintarPanel(false, flash); pintarTodo(true);
-  setTimeout(() => { const e = $('panel'); if (e) e.scrollIntoView({behavior:'smooth', block:'start'}); }, 50);
+  setTimeout(() => { const e = S.camOn ? $('reader') : $('panel'); if (e) e.scrollIntoView({behavior:'smooth', block:'start'}); }, 50);
 }
 function pintarOcupado(cod, t){
   const p = S.byCod[cod]; if (!p) return;
@@ -654,7 +658,6 @@ function pintarPanel(soloDatos, flash){
     ${lineaInv(p, x)}
     ${(h.lugares&&h.lugares.length)||h.invLugar ? `<div class="hint">🕘 Visto antes en <b>${esc([].concat(h.lugares||[]).join(', ')||h.invLugar)}</b>${h.fecha?' ('+esc(h.fecha)+')':''}${h.invLugar&&(h.lugares||[]).length&&!(h.lugares||[]).includes(h.invLugar)?' · inventario: '+esc(h.invLugar):''}${h.vences&&h.vences.length?' · vencía '+esc(h.vences.map(vTxt).join(', ')):''}</div>`:''}
     <div style="margin-top:10px"><b>Registrado en barrido ${S.barrido}</b> ${lotes.length?'':'<span class="muted">— nada aún</span>'}</div>
-    ${S.ird.estado==='Abierto' && !S.pedir.vence ? `<div class="hint" style="background:#e8f5ee">📷 <b>Escanea cada unidad:</b> cada lectura del código suma 1. Para cajas grandes usa la cantidad y REGISTRAR.</div>` : ''}
     ${agruparLotes(lotes).map(g => g.n > 1 ? `<div class="lote"><div><b>${fmtN(g.cant)} u</b> <span class="muted">(${g.n} lecturas)</span>${g.lugar?' · 📍 '+esc(g.lugar):''}
         <div class="muted">${esc(g.op)} ${g.pend?'· ⏳ por enviar':''}</div></div></div>` : '').join('')}
     ${lotes.filter(r => agruparLotes(lotes).find(g => g.n===1 && g.ids[0]===r.id)).map(r => `<div class="lote"><div>${r.tipo==='noesta' ? `🚫 No encontrado${r.lugar?' en <b>'+esc(r.lugar)+'</b>':''}` : `${r.lugar?'📍 <b>'+esc(r.lugar)+'</b> · ':''}<b>${fmtN(r.cant)} u</b> ${r.vence==='SIN'?'· <span class="badge">sin fecha</span>':r.vence?'· '+badgeV(r.vence)+' '+badgeSal(r.cod, r.vence):''}`}
@@ -668,17 +671,29 @@ function pintarPanel(soloDatos, flash){
     <div id="p-info">${info}</div>
     ${S.ird.estado!=='Abierto' ? '<p class="neg">Este IRD está cerrado. Reábrelo desde Inicio para registrar.</p>' : `
     <hr style="border:0;border-top:1px solid #eef1ef;margin:12px 0">
+    <div id="p-alerta"></div>
+    ${S.pedir.vence ? `${S.verif && S.verif[p.cod] ? '<div class="hint" style="background:#e8f5ee">✔ Código de barra verificado</div>' : '<div class="hint" style="background:#fff3cd">📷 Antes de registrar, escanea o escribe el código de barra del producto.</div>'}
     <div class="muted">Cantidad encontrada${S.pedir.lugar?` en <b>${esc(S.lugar||'— elige el mueble —')}</b>`:''}</div>
     <div class="qty"><button type="button" class="sec" onclick="paso(-1)">−</button>
       <input id="cant" type="number" inputmode="numeric" value="${S.cant||1}" onchange="S.cant=Number(this.value)||0">
       <button type="button" class="sec" onclick="paso(1)">+</button></div>
     <div class="chips" style="justify-content:center">${[1,2,3,4,5,6,10,12].map(n=>`<span class="chip" onclick="S.cant=${n};$('cant').value=${n}">${n}</span>`).join('')}</div>
-    ${S.pedir.vence ? `<div class="muted" style="margin-top:6px">Vencimiento (mes/año impreso en el envase)</div>
+    <div class="muted" style="margin-top:6px">Vencimiento (mes/año impreso en el envase)</div>
     ${ya.length?`<div class="chips">${ya.map(v=>`<span class="chip" data-v="${v}" onclick="setV(${v.slice(0,4)},${Number(v.slice(5))})">↺ ${vTxt(v)}</span>`).join('')}</div>`:''}
     <div class="chips" id="v-anios">${[anio-1,anio,anio+1,anio+2,anio+3,anio+4,anio+5].map(y=>`<span class="chip" data-y="${y}" onclick="setV(${y},S.vm)">${y}</span>`).join('')}</div>
     <div class="meses" id="v-meses">${MES.map((m,i)=>`<span class="chip" data-m="${i+1}" onclick="setV(S.vy,${i+1})">${m}</span>`).join('')}</div>
-    <div class="fila"><span class="chip" id="v-sin" style="flex:0 0 auto" onclick="setSin()">Sin fecha visible</span><div class="vsel" id="v-sel" style="text-align:right"></div></div>` : ''}
+    <div class="fila"><span class="chip" id="v-sin" style="flex:0 0 auto" onclick="setSin()">Sin fecha visible</span><div class="vsel" id="v-sel" style="text-align:right"></div></div>
     <button class="full" id="btn-reg" style="font-size:18px;padding:16px" onclick="registrar()">✔ REGISTRAR</button>
+` : `
+    <div class="escanea">
+      <div style="font-size:18px">📷 <b>Escanea el código de barra de cada unidad</b></div>
+      <div class="muted">o escríbelo aquí. Cada lectura suma 1. No se puede registrar sin el código.</div>
+      <form onsubmit="event.preventDefault();verificarTecleado()" style="margin-top:8px"><div class="fila">
+        <input id="p-barra" inputmode="numeric" autocomplete="off" placeholder="Código de barra" style="flex:4">
+        <button type="submit" style="flex:1">✔</button></div></form>
+      <div class="fila" style="margin-top:8px"><button class="sec" onclick="abrirCamara()">${S.camOn ? '📷 Cámara encendida' : '📷 Abrir cámara'}</button>
+        <button class="sec" onclick="$('foto').click()">📸 Foto del código</button></div>
+    </div>`}
     <div class="fila"><button class="sec" id="btn-noesta" onclick="noEsta()">🚫 ${S.pedir.lugar?'No está en este mueble':'No lo encontré'}</button>
       <button class="sec" onclick="cerrarPanel()">Otro producto</button></div>`}
   </div>`;
@@ -736,6 +751,36 @@ function nuevoReg(o){
   const r = Object.assign({id:uid(), cod:S.actual, b:S.barrido, lugar:S.lugar, f:new Date().toISOString()}, o);
   S.cola.push(r); guardarCola(); flush();
 }
+// ---- Registro obligatorio por código de barra ----
+const sinCeros = c => String(c||'').trim().replace(/^0+/,'');
+function barrasDe(cod){ const p = S.byCod[cod] || {}; const l = [p.barra].concat(((S.pol||{})[cod]||{}).barras || []).filter(Boolean).map(sinCeros); return [...new Set(l)]; }
+function esCodigoBarra(c){ const k = sinCeros(c); return !!S.byBarra[k] || (/^\d{8,14}$/.test(k) && !S.byCod[String(c).trim()]); }
+// Valida un código contra el producto que se está buscando
+function verificar(c, escaner){
+  const k = sinCeros(c), cod = S.actual, barras = barrasDe(cod);
+  const ok = barras.includes(k) || (!barras.length && String(c).trim() === cod);
+  if (!ok) {
+    if (String(c).trim() === cod) { beep(false); toast('Ese es el SKU. Escanea o escribe el código de BARRA del envase.', 3500); resumeCam(); return; }
+    return noEsElProducto(c);
+  }
+  if (S.pedir.vence) { S.verif = S.verif || {}; S.verif[cod] = 1; beep(true); toast('✔ Código verificado: ingresa vencimiento y cantidad'); pintarPanel(); resumeCam(); return; }
+  return escaneoSuma(cod);
+}
+function verificarTecleado(){ const e = $('p-barra'); const v = e.value.trim(); e.value = ''; if (!v) return; S.origen = 'teclado'; verificar(v, false); }
+function noEsElProducto(c, p){
+  const otro = p || S.byBarra[sinCeros(c)];
+  const yo = S.byCod[S.actual] || {};
+  beep(false); setTimeout(() => beep(false), 450);
+  try { navigator.vibrate && navigator.vibrate([200,100,200]); } catch(e) {}
+  const msg = `<div class="alerta-no"><div style="font-size:20px;font-weight:800">❌ NO ES EL PRODUCTO QUE BUSCAS</div>
+    <div>Leíste: <b>${otro ? esc(otro.desc)+'</b> · Cod '+esc(otro.cod) : esc(c)+'</b> (no está en el IRD de hoy)'}</div>
+    <div>Buscas: <b>${esc(yo.desc||'')}</b> · Barra ${esc(barrasDe(S.actual).join(' / ')||'—')}</div><div class="muted" style="color:#842029">No se sumó nada.</div></div>`;
+  const a = $('p-alerta'); if (a) { a.innerHTML = msg; clearTimeout(S.tAlerta); S.tAlerta = setTimeout(() => { if ($('p-alerta')) $('p-alerta').innerHTML = ''; }, 6000); }
+  toast('❌ No es el producto que buscas', 3000);
+  setTimeout(resumeCam, 1500);
+}
+function abrirCamara(){ if (!S.camOn) startCam().then(() => pintarPanel()); const e = $('reader'); setTimeout(() => (e && e.style.display!=='none' ? e : $('codigo')).scrollIntoView({behavior:'smooth', block:'start'}), 300); }
+
 // Cada lectura del código de barra suma 1 unidad al producto (lo toma si no lo tenías)
 function beepSuma(){ try{ const a=new (window.AudioContext||window.webkitAudioContext)(); [0,90].forEach(d=>{ const o=a.createOscillator(), g=a.createGain(); o.frequency.value=1500; o.connect(g); g.connect(a.destination); g.gain.value=.15; o.start(a.currentTime+d/1000); o.stop(a.currentTime+(d+60)/1000); }); setTimeout(()=>a.close(),400);}catch(e){} try{ navigator.vibrate && navigator.vibrate(40); }catch(e){} }
 function miTotal(cod){ return todos().filter(r => r.cod===cod && (Number(r.b)||1)===S.barrido && r.tipo!=='noesta').reduce((a,r)=>a+(Number(r.cant)||0),0); }
@@ -769,6 +814,7 @@ function confirmarOtro(btnId){
   return false;
 }
 function registrar(){
+  if (S.pedir.vence && !(S.verif||{})[S.actual]) { beep(false); toast('Primero escanea o escribe el código de barra del producto', 3000); return; }
   if (!confirmarOtro('btn-reg')) return;
   if (S.pedir.lugar && !S.lugar) { toast('Primero elige el mueble'); renderLugar(true); window.scrollTo(0,0); return; }
   const cant = Number($('cant').value); if (!(cant > 0)) return toast('Ingresa la cantidad');
