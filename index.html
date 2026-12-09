@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<meta name="theme-color" content="#0b5d3b">
+<title>IRD diario · Local 1088</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<style>
+  :root{--v:#0b5d3b;--v2:#14894f;--r:#b02a37;--a:#d98c00;--g:#f2f4f3;--t:#1d2421;--m:#6b7570}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--g);color:var(--t);font-size:16px}
+  header{background:var(--v);color:#fff;padding:12px 16px;position:sticky;top:0;z-index:5}
+  header h1{margin:0;font-size:18px;letter-spacing:.5px}
+  header .sub{font-size:13px;opacity:.85;margin-top:2px}
+  main{padding:12px;max-width:1000px;margin:0 auto}
+  .vista{display:none}.vista.on{display:block}
+  .card{background:#fff;border-radius:12px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+  button,.btn{border:0;border-radius:10px;padding:14px 16px;font-size:16px;font-weight:600;cursor:pointer;background:var(--v);color:#fff;text-decoration:none;display:inline-block;text-align:center}
+  button.sec,.btn.sec{background:#e3e8e5;color:var(--t)}
+  button.rojo{background:var(--r)}button.amb{background:var(--a)}
+  button:disabled{opacity:.5}
+  .full{width:100%;display:block;margin:8px 0}
+  .fila{display:flex;gap:8px;align-items:center}.fila>*{flex:1}
+  input,select{font-size:18px;padding:12px;border:2px solid #cfd6d2;border-radius:10px;width:100%;background:#fff}
+  input:focus{outline:none;border-color:var(--v2)}
+  #codigo{font-size:22px;font-weight:600;letter-spacing:1px}
+  .muted{color:var(--m);font-size:13px}
+  .big{font-size:32px;font-weight:800}
+  .badge{display:inline-block;padding:3px 8px;border-radius:6px;font-size:12px;font-weight:700;background:#e3e8e5;white-space:nowrap}
+  .badge.ok{background:#d1e7dd;color:#0f5132}.badge.no{background:#f8d7da;color:#842029}.badge.warn{background:#fff3cd;color:#7a5a00}.badge.azul{background:#dbe7ff;color:#1c3d82}.badge.nar{background:#ffd8a8;color:#8a4b00}
+  .qty{display:flex;gap:8px;align-items:center;margin:8px 0}
+  .qty button{width:64px;font-size:26px;padding:8px}
+  .qty input{text-align:center;font-size:30px;font-weight:800}
+  .lista .it{display:flex;justify-content:space-between;align-items:center;padding:10px 4px;border-bottom:1px solid #eef1ef;gap:8px}
+  .lista .it:last-child{border-bottom:0}
+  .x{background:#f8d7da;color:#842029;padding:6px 12px;font-size:14px;flex:0 0 auto}
+  .res{padding:12px;border:1px solid #e3e8e5;border-radius:10px;margin:6px 0;cursor:pointer;background:#fafbfa}
+  .res.sel{border-color:var(--v2);background:#e8f5ee}
+  .res.ok{border-left:6px solid var(--v2)}.res.falta{border-left:6px solid var(--r)}.res.sobra{border-left:6px solid var(--a)}.res.pend{border-left:6px solid #cfd6d2}
+  .tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px}
+  .tile{background:#fff;border-radius:12px;padding:12px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+  .tile b{display:block;font-size:24px}
+  @media(min-width:700px){.tiles{grid-template-columns:repeat(4,1fr)}}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+  .chip{padding:9px 13px;border-radius:20px;background:#e3e8e5;font-size:15px;font-weight:600;cursor:pointer;user-select:none}
+  .chip.on{background:var(--v);color:#fff}
+  .chip.r.on{background:var(--r)}
+  .meses{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:6px 0}
+  .meses .chip{text-align:center;padding:10px 0;border-radius:10px}
+  table{width:100%;border-collapse:collapse;font-size:14px;background:#fff}
+  th,td{padding:8px 6px;border-bottom:1px solid #eef1ef;text-align:left;vertical-align:top}
+  th{background:#f6f8f7;position:sticky;top:0}
+  td.n,th.n{text-align:right;white-space:nowrap}
+  tr.click{cursor:pointer}tr.click:hover{background:#f6f8f7}
+  .neg{color:var(--r);font-weight:700}.pos{color:var(--v2);font-weight:700}
+  #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#222;color:#fff;padding:12px 18px;border-radius:10px;display:none;z-index:40;max-width:90%;text-align:center}
+  .bar{height:12px;background:#e3e8e5;border-radius:7px;overflow:hidden;margin:6px 0}
+  .bar>i{display:block;height:100%;background:var(--v2);border-radius:7px}
+  .usr{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+  #reader{width:100%;border-radius:12px;overflow:hidden;margin-bottom:8px}
+  .flash-ok{animation:fok .6s}
+  @keyframes fok{from{background:#c9f2d9}to{background:#fff}}
+  .sync:empty{display:none}
+  .sync{font-size:12px;padding:3px 8px;border-radius:6px;background:rgba(255,255,255,.2)}
+  .toggle{display:flex;align-items:center;gap:8px;font-size:15px}
+  .toggle input{width:22px;height:22px}
+  .vsel{font-size:20px;font-weight:800;padding:6px 0}
+  .res.otro{opacity:.6}
+  .quien{background:#eef2ff;border:1px solid #c9d4ff;border-radius:10px;padding:8px 10px;margin-top:8px;font-size:14px}
+  .lote{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid #eef1ef}
+  .lote:last-child{border-bottom:0}
+  .lote>div{flex:1}
+  .th{flex:0 0 58px;width:58px;height:58px;border-radius:8px;background:#fff;border:1px solid #eef1ef;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:22px;color:#cfd6d2}
+  .th img{max-width:100%;max-height:100%;object-fit:contain}
+  .foto{display:flex;justify-content:center;margin:8px 0;min-height:40px}
+  .foto img{max-height:190px;max-width:100%;border-radius:10px;background:#fff}
+  .hint{background:#f6f8f7;border-radius:8px;padding:8px 10px;margin-top:8px;font-size:14px}
+  #plano-modal{display:none;position:fixed;inset:0;background:#1d2421;z-index:30}
+  #plano-scroll{position:absolute;top:64px;bottom:0;left:0;right:0;overflow:auto;-webkit-overflow-scrolling:touch}
+</style>
+</head>
+<body>
+<header>
+  <div class="fila" style="align-items:flex-start">
+    <div style="flex:3"><h1 id="titulo">IRD DIARIO</h1><div class="sub" id="subtitulo">Local 1088</div></div>
+    <div style="flex:1;text-align:right"><span class="sync" id="sync"></span></div>
+  </div>
+</header>
+<main>
+
+<!-- ============ CONFIG ============ -->
+<section class="vista" id="v-config">
+  <div class="card">
+    <h3 style="margin-top:0">Conectar con Google</h3>
+    <label class="muted">URL de la app web de Apps Script (termina en /exec)</label>
+    <input id="cfg-url" placeholder="https://script.google.com/macros/s/.../exec">
+    <button class="full" onclick="guardarConfig()">Guardar y probar</button>
+    <button class="sec full" onclick="irLogin()">Volver</button>
+    <p class="muted">Se hace una sola vez por equipo. También puedes abrir la app con <code>?api=URL</code> para dejarla configurada.</p>
+  </div>
+</section>
+
+<!-- ============ INGRESO ============ -->
+<section class="vista" id="v-login">
+  <div class="card">
+    <h3 style="margin-top:0">👤 ¿Quién hace el IRD?</h3>
+    <div id="login-usuarios" class="usr"></div>
+    <div id="login-nombre-box" style="display:none;margin-top:10px">
+      <label class="muted">Tu nombre</label><input id="login-nombre" autocomplete="off">
+    </div>
+    <div style="margin-top:12px"><label class="muted" id="login-pin-lbl">Tu código de operario</label>
+      <input id="login-pin" type="password" inputmode="numeric" autocomplete="off" onkeydown="if(event.key==='Enter')entrar()"></div>
+    <button class="full" onclick="entrar()">Entrar</button>
+    <p class="muted" id="login-ayuda"></p>
+  </div>
+  <button class="sec full" onclick="show('config')">⚙️ Conexión</button>
+</section>
+
+<!-- ============ INICIO ============ -->
+<section class="vista" id="v-inicio">
+  <div class="card">
+    <button class="full" style="font-size:18px;padding:18px" onclick="$('archivo').click()">📁 CARGAR IRD DEL DÍA (Excel del sistema)</button>
+    <div class="muted">Archivo "Estado de Inventario" (AExportCVEstadoInventarioXLS…). Se carga desde el PC; las tablets solo cuentan.</div>
+    <input type="file" id="archivo" accept=".xls,.xlsx,.csv,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" style="display:none" onchange="leerArchivo(this)">
+    <div id="preview"></div>
+  </div>
+  <div class="card" id="canje-card">
+    <div class="fila"><div style="flex:3"><b>🏷️ Política de canje del mes</b><div class="muted" id="canje-info">Cargando…</div></div>
+      <button class="sec" style="flex:1" onclick="$('archivo-canje').click()">Cargar</button></div>
+    <input type="file" id="archivo-canje" accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" style="display:none" onchange="leerCanje(this)">
+    <div id="canje-prev"></div>
+  </div>
+  <h3>IRD abiertos</h3>
+  <div id="abiertos"><div class="card muted">Cargando…</div></div>
+  <button class="amb full" onclick="verVenc()">📦 SALIDAS DEL MES Y VENCIMIENTOS (todos los IRD)</button>
+  <h3>Cerrados</h3>
+  <div id="cerrados" class="card lista"><span class="muted">—</span></div>
+  <div class="fila"><button class="sec" onclick="verPlano()">🗺️ Plano</button>
+    <button class="sec" onclick="salir()">🚪 Salir</button></div>
+  <p class="muted" id="versiones" style="text-align:center"></p>
+</section>
+
+<!-- ============ CONTEO ============ -->
+<section class="vista" id="v-conteo">
+  <div class="card" id="lugar-card">
+    <div class="fila">
+      <div style="flex:3"><div class="muted">📍 Mueble donde estás buscando</div><b id="lugar-txt" style="font-size:18px">— elige el mueble —</b></div>
+      <button class="sec" style="flex:1" onclick="elegirLugar()">Cambiar</button>
+      <button class="sec" style="flex:0 0 56px" onclick="verPlano()" title="Plano">🗺️</button>
+    </div>
+    <div id="lugar-sel"></div>
+  </div>
+  <div class="card">
+    <div class="chips" id="barridos" style="margin-top:0"></div>
+    <div class="fila">
+      <div><div class="muted">Buscados</div><b id="prog-p" style="font-size:22px">0/0</b></div>
+      <div><div class="muted">Encontrados</div><b id="prog-e" style="font-size:22px">0</b></div>
+      <div><div class="muted">Pendientes</div><b id="prog-f" style="font-size:22px">0</b></div>
+    </div>
+    <div class="bar"><i id="prog-bar" style="width:0%"></i></div>
+    <div class="muted" id="buscando" style="margin-top:6px"></div>
+  </div>
+  <div class="card">
+    <form onsubmit="event.preventDefault();S.origen='teclado';procesar($('codigo').value)">
+      <div class="fila">
+        <input id="codigo" placeholder="Código de barra, SKU o nombre" autocomplete="off" style="flex:4">
+        <button type="submit" style="flex:1">🔍</button>
+      </div>
+    </form>
+    <div id="reader" style="display:none"></div>
+    <div id="reader-file" style="display:none"></div>
+    <div class="fila" style="margin-top:8px">
+      <button class="sec" id="btn-cam" onclick="toggleCam()">📷 Cámara en vivo</button>
+      <button class="sec" onclick="$('foto').click()">📸 Foto del código</button>
+    </div>
+    <input type="file" id="foto" accept="image/*" capture="environment" style="display:none" onchange="leerFoto(this)">
+    <label class="toggle" style="margin-top:10px"><input type="checkbox" id="t-ciego" onchange="S.ciego=this.checked;LS.set('ciego',S.ciego);pintarTodo()"> Conteo ciego (ocultar stock del sistema)</label>
+  </div>
+
+  <div id="panel"></div>
+
+  <div class="card">
+    <div class="chips" id="filtros" style="margin-top:0"></div>
+    <div id="lista"></div>
+  </div>
+
+  <div class="fila">
+    <button class="sec" onclick="irInicio()">⬅ Inicio</button>
+    <button class="amb" onclick="verResumen()">📊 Resumen para el sistema</button>
+  </div>
+</section>
+
+<!-- ============ RESUMEN ============ -->
+<section class="vista" id="v-resumen">
+  <div class="tiles" id="r-tiles"></div>
+  <div class="card" id="r-ayuda" style="font-size:14px"></div>
+  <div class="chips" id="r-chips"></div>
+  <div class="card" style="padding:0;overflow:auto;max-height:70vh"><table id="r-tabla"></table></div>
+  <div class="fila">
+    <button class="sec" onclick="volverConteo()">⬅ Volver</button>
+    <button class="sec" onclick="exportarResumen()">⬇ Excel</button>
+    <button class="rojo" id="btn-cerrar" onclick="cerrarIRD()">🔒 Cerrar IRD</button>
+  </div>
+  <div id="r-cerrado"></div>
+</section>
+
+<!-- ============ POR VENCER ============ -->
+<section class="vista" id="v-venc">
+  <div class="card">
+    <b>📦 Salidas por canje y vencimientos</b>
+    <div class="muted">Fecha de salida = vencimiento − meses de la política de canje. De cada producto se toma el último IRD en que se contó; las cantidades son las de ese día.</div>
+    <div class="muted" id="v-canje"></div>
+    <div class="chips" id="v-chips"></div>
+    <input id="v-buscar" placeholder="Buscar producto o mueble…" oninput="pintarVenc()">
+  </div>
+  <div class="tiles" id="v-tiles"></div>
+  <div class="card" style="padding:0;overflow:auto;max-height:70vh"><table id="v-tabla"></table></div>
+  <div class="fila">
+    <button class="sec" onclick="irInicio()">⬅ Inicio</button>
+    <button class="sec" onclick="exportarVenc()">⬇ Excel</button>
+  </div>
+</section>
+
+</main>
+
+<div id="plano-modal">
+  <div class="fila" style="padding:10px;background:var(--v)">
+    <button class="sec" onclick="zoomPlano(-1)">➖</button><button class="sec" onclick="zoomPlano(1)">➕</button>
+    <button onclick="cerrarPlano()" style="background:#fff;color:var(--v)">✕ Cerrar</button>
+  </div>
+  <div id="plano-scroll"><img id="plano-img" alt="Plano FCV1088" style="display:block"></div>
+</div>
+<div id="toast"></div>
+
+<script>
+const APP_VERSION = '2026-12-09f';
+// URL /exec de Apps Script. Si queda vacía, cada equipo la pide una vez (o se abre con ?api=URL).
+const API_URL_DEFAULT = 'https://script.google.com/macros/s/AKfycbybVueUltjcBZ4p2NPddyDaxQFZZCWAHb9xdjCm4of-tVun9w0Ux-GPm1NZ7o8C2Rps/exec';
+const PLANO_URL = 'https://inventario-1088.netlify.app/plano.png';
+
+// ======================= ESTADO =======================
+const TACTIL = window.matchMedia && matchMedia('(pointer:coarse)').matches;
+const S = {
+  apiUrl:'', user:null, ird:null, items:[], byCod:{}, byBarra:{}, regs:[], cola:[], hist:{}, lugares:[],
+  lugar:'', barrido:1, actual:null, filtro:'pend', rfiltro:'todos', vfiltro:'m0', venc:null, mesesAlerta:3, pol:{}, canje:null,
+  vy:null, vm:null, vsin:false, cam:null, camOn:false, ultimo:{c:'',t:0}, timer:null, enviando:false, ciego:false, origen:''
+};
+const LS = {
+  get(k,d){ try{ const v=localStorage.getItem('ird_'+k); return v==null?d:JSON.parse(v);}catch(e){return d;} },
+  set(k,v){ try{ localStorage.setItem('ird_'+k, JSON.stringify(v)); }catch(e){} }
+};
+const $ = id => document.getElementById(id);
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const enc = v => `decodeURIComponent('${encodeURIComponent(v)}')`;
+const fmtN = n => Number(n||0).toLocaleString('es-CL');
+const fmt$ = n => (n<0?'-$':'$') + Math.abs(Math.round(n||0)).toLocaleString('es-CL');
+const norm = s => String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,8);
+const MES = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+const vTxt = v => { const m=/^(\d{4})-(\d{2})$/.exec(v||''); return m ? m[2]+'/'+m[1] : (v==='SIN'?'sin fecha':''); };
+const mesesHasta = v => { const m=/^(\d{4})-(\d{2})$/.exec(v||''); if(!m) return null; const d=new Date(); return (+m[1]*12 + +m[2]) - (d.getFullYear()*12 + d.getMonth()+1); };
+const alertaV = v => { const m = mesesHasta(v); return m==null ? '' : m<0 ? 'vencido' : m<=S.mesesAlerta ? 'porvencer' : ''; };
+const badgeV = v => { const a = alertaV(v); return v ? `<span class="badge ${a==='vencido'?'no':a==='porvencer'?'warn':''}">${a==='vencido'?'VENCIDO ':''}${esc(vTxt(v))}</span>` : ''; };
+const MESL = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const sumarMeses = (v, n) => { const m=/^(\d{4})-(\d{2})$/.exec(v||''); if(!m) return ''; const t=+m[1]*12 + +m[2]-1+n; return Math.floor(t/12)+'-'+String(t%12+1).padStart(2,'0'); };
+const mesActual = (n) => { const d=new Date(); return sumarMeses(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'), n||0); };
+const nombreMes = v => { const m=/^(\d{4})-(\d{2})$/.exec(v||''); return m ? MESL[+m[2]-1] : ''; };
+const capi = t => t ? t[0].toUpperCase()+t.slice(1) : t;
+// Salida por canje de un lote: vence − k meses (k de la política: "3 MadV" = 3, "MdV" = 0, "NO" = sin canje)
+function salidaDe(cod, v){ const po = S.pol[cod]; if (!po || po.k==null || !/^\d{4}-\d{2}$/.test(v||'')) return null; const s = sumarMeses(v, -po.k); return {s, d:mesesHasta(s)}; }
+function txtSal(x){ return x.d<0 ? 'Debió salir '+vTxt(x.s) : x.d===0 ? 'Sale este mes' : x.d<=2 ? 'Sale en '+nombreMes(x.s) : 'Sale '+vTxt(x.s); }
+function badgeSal(cod, v){
+  const po = S.pol[cod]; if (!po) return '';
+  if (po.k==null) return '<span class="badge">Sin canje</span>';
+  const x = salidaDe(cod, v); if (!x) return '';
+  return `<span class="badge ${x.d<0?'no':x.d===0?'nar':x.d<=2?'warn':''}">📦 ${esc(txtSal(x))}</span>`;
+}
+const EQUIPO = (/android/i.test(navigator.userAgent) ? 'Android' : /iphone|ipad/i.test(navigator.userAgent) ? 'iPhone/iPad' : /mac/i.test(navigator.userAgent) ? 'Mac' : 'PC') + (TACTIL ? ' táctil' : '');
+
+function toast(msg, ms){ const t=$('toast'); t.textContent=msg; t.style.display='block'; clearTimeout(t._h); t._h=setTimeout(()=>t.style.display='none', ms||2500); }
+function show(v){ document.querySelectorAll('.vista').forEach(e=>e.classList.remove('on')); $('v-'+v).classList.add('on'); window.scrollTo(0,0); if(v==='config') $('cfg-url').value=S.apiUrl; }
+function header(t, s){ $('titulo').textContent=t; $('subtitulo').textContent=s||''; }
+function beep(ok){
+  try{ const a=new (window.AudioContext||window.webkitAudioContext)(); const o=a.createOscillator(); const g=a.createGain();
+    o.frequency.value = ok?1250:300; o.connect(g); g.connect(a.destination); g.gain.value=.15; o.start(); setTimeout(()=>{o.stop();a.close();}, ok?120:350);}catch(e){}
+  try{ navigator.vibrate && navigator.vibrate(ok?60:[80,60,80]); }catch(e){}
+}
+
+// ======================= API =======================
+function api(fn, ...args){
+  if (!S.apiUrl) return Promise.reject(new Error('Falta conectar con Google (⚙️ Conexión)'));
+  const req = {fn, args, token: S.user ? S.user.token : ''};
+  return fetch(S.apiUrl, {method:'POST', body:JSON.stringify(req)})
+    .then(r => r.json()).then(r => { if (r.error) throw new Error(r.error); return r.data; })
+    .catch(e => { if (/^SESION/.test(e.message)) sesionExpirada(); throw e; });
+}
+async function guardarConfig(){
+  const u = $('cfg-url').value.trim(); if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(u)) return toast('La URL debe empezar con https://script.google.com/ y terminar en /exec', 5000);
+  const prev = S.apiUrl; S.apiUrl = u;
+  try { await api('ping'); } catch(e){ S.apiUrl = prev; return toast('No se pudo conectar: '+e.message, 5000); }
+  LS.set('apiUrl', u); toast('✓ Conectado'); irLogin();
+}
+
+// ======================= SESIÓN =======================
+function sesionValida(){ return S.user && S.user.token && S.user.expira > Date.now(); }
+function sesionExpirada(){ if (!S.user) return; S.user = null; LS.set('sesion', null); toast('Tu sesión terminó. Ingresa de nuevo.', 4000); irLogin(); }
+async function irLogin(){
+  pararTimer(); await stopCam(); S.ird = null;
+  header('IRD DIARIO', 'Local 1088'); setSync(''); show('login'); $('login-pin').value = '';
+  let ops = [];
+  try { ops = await api('operarios'); } catch(e){ toast('No se pudo conectar: '+e.message, 5000); }
+  S.ops = ops; S.loginNombre = LS.get('ultimoNombre', '');
+  if (!ops.length) {
+    $('login-usuarios').innerHTML = ''; $('login-nombre-box').style.display = 'block'; $('login-nombre').value = S.loginNombre;
+    $('login-pin-lbl').textContent = 'Clave maestra';
+    $('login-ayuda').textContent = 'Aún no hay operarios: escribe tu nombre y la clave maestra (la de Code.gs).';
+  } else { $('login-nombre-box').style.display = 'none'; $('login-pin-lbl').textContent = 'Tu código de operario'; $('login-ayuda').textContent=''; pintarUsuarios(); }
+}
+function pintarUsuarios(){
+  $('login-usuarios').innerHTML = S.ops.map(o => `<button class="${o.nombre===S.loginNombre?'':'sec'}" onclick="S.loginNombre=${enc(o.nombre)};pintarUsuarios();$('login-pin').focus()">${o.rol==='admin'?'⭐ ':''}${esc(o.nombre)}</button>`).join('')
+    + `<button class="sec" onclick="$('login-nombre-box').style.display='block';S.loginNombre='';pintarUsuarios();$('login-pin-lbl').textContent='Clave maestra'">Otro (administrador)</button>`;
+}
+async function entrar(){
+  const nombre = $('login-nombre-box').style.display === 'block' ? $('login-nombre').value.trim() : S.loginNombre;
+  const pin = $('login-pin').value.trim();
+  if (!nombre) return toast('Elige tu nombre'); if (!pin) return toast('Escribe tu código');
+  try { const r = await api('login', nombre, pin, EQUIPO); S.user = r; LS.set('sesion', r); LS.set('ultimoNombre', r.nombre); toast('Hola, '+r.nombre); irInicio(); }
+  catch(e){ toast(e.message, 4000); $('login-pin').value=''; }
+}
+function salir(){ S.user = null; LS.set('sesion', null); irLogin(); }
+
+async function init(){
+  const q = new URLSearchParams(location.search).get('api');
+  if (q) { LS.set('apiUrl', q.trim()); history.replaceState(null, '', location.pathname); }
+  S.apiUrl = LS.get('apiUrl', null) || API_URL_DEFAULT;
+  S.dev = LS.get('dev', null) || (()=>{ const d = uid(); LS.set('dev', d); return d; })();
+  S.ciego = LS.get('ciego', false); $('t-ciego').checked = S.ciego; S.orden = LS.get('orden', 'mueble');
+  if (!S.apiUrl) return show('config');
+  S.user = LS.get('sesion', null);
+  if (!sesionValida()) return irLogin();
+  irInicio(LS.get('ultimoIrd', null));
+}
+
+// ======================= INICIO =======================
+async function irInicio(abrirId){
+  if (!sesionValida()) return irLogin();
+  if (S.ird && S.actual) api('soltar', S.ird.id, S.dev).catch(()=>{});
+  pararTimer(); await stopCam(); S.ird = null; S.actual = null; LS.set('ultimoIrd', null);
+  header('IRD DIARIO', 'Local 1088 · '+S.user.nombre); setSync(''); show('inicio');
+  $('versiones').textContent = 'Pantalla '+APP_VERSION;
+  api('version').then(v => $('versiones').textContent = 'Pantalla '+APP_VERSION+' · Servidor '+v).catch(()=>{});
+  if (abrirId) return abrir(abrirId);
+  api('infoCanje').then(c => $('canje-info').innerHTML = canjeTxt(c)).catch(()=>{ $('canje-info').textContent = ''; });
+  try {
+    const l = await api('listar');
+    const ab = l.filter(x => x.estado === 'Abierto'), ce = l.filter(x => x.estado !== 'Abierto');
+    $('abiertos').innerHTML = ab.length ? ab.map(x => `<div class="card">
+        <div class="fila"><b style="flex:3;font-size:18px">${esc(x.id)}</b><span style="text-align:right" class="muted">${esc(x.fecha)} · ${esc(x.creadoPor)}</span></div>
+        <div class="bar"><i style="width:${x.productos?Math.round(100*x.buscados/x.productos):0}%"></i></div>
+        <div class="muted">${x.buscados} de ${x.productos} productos buscados · ${fmtN(x.unidades)} u en sistema</div>
+        <div class="fila" style="margin-top:8px"><button onclick="abrir(${enc(x.id)})">Contar ▶</button>
+          <button class="sec" onclick="abrir(${enc(x.id)},'resumen')">📊 Resumen</button></div></div>`).join('')
+      : '<div class="card muted">No hay IRD abiertos. Carga el Excel del día desde el PC.</div>';
+    $('cerrados').innerHTML = ce.length ? ce.slice(0,15).map(x => `<div class="it"><div><b>${esc(x.id)}</b><div class="muted">${esc(x.fecha)} · ${x.buscados}/${x.productos} buscados · hoja "${esc(x.hoja)}"</div></div>
+        <button class="sec" style="flex:0 0 auto;padding:8px 12px" onclick="abrir(${enc(x.id)},'resumen')">Ver</button>
+        <button class="sec" style="flex:0 0 auto;padding:8px 12px" onclick="reabrir(${enc(x.id)})">Reabrir</button></div>`).join('') : '<span class="muted">—</span>';
+  } catch(e){ $('abiertos').innerHTML = `<div class="card muted">No se pudo cargar: ${esc(e.message)}</div>`; }
+}
+async function reabrir(id){ try { await api('reabrir', id); toast('IRD reabierto'); abrir(id); } catch(e){ toast(e.message, 4000); } }
+
+// ======================= ARCHIVO DEL SISTEMA =======================
+function parseIRD(rows){
+  const N = s => norm(s).replace(/[^a-z0-9]/g,'');
+  const hi = rows.findIndex(r => r && r.some(c => N(c)==='producto') && r.some(c => N(c).indexOf('descrip')===0));
+  if (hi < 0) return null;
+  const h = rows[hi].map(N);
+  const col = (...ks) => h.findIndex(x => ks.some(k => x.indexOf(k)===0));
+  const c = {cod:col('producto'), desc:col('descripcion'), barra:col('codigobarra','codbarra','barra','ean'), uconv:col('unidadconv','unidad'),
+             precio:col('precioventa','precio'), stock:col('stockinicial','stocksistema','stock')};
+  const cel = (r,i) => i<0 || r[i]==null ? '' : (typeof r[i]==='number' && i!==c.precio && i!==c.stock && i!==c.uconv ? String(Math.round(r[i])) : String(r[i]).trim());
+  const items = [];
+  for (let i = hi+1; i < rows.length; i++) {
+    const r = rows[i] || []; const cod = cel(r, c.cod);
+    if (!cod) { if (items.length) break; else continue; }
+    if (/^resumen|^total/i.test(cod)) break;
+    items.push({cod, desc:cel(r,c.desc), barra:cel(r,c.barra), uconv:Number(r[c.uconv])||1, precio:Number(r[c.precio])||0, stock:Number(r[c.stock])||0});
+  }
+  return items;
+}
+function leerArchivo(input){
+  const f = input.files[0]; if (!f) return;
+  const rd = new FileReader();
+  rd.onload = ev => {
+    try {
+      const wb = XLSX.read(new Uint8Array(ev.target.result), {type:'array'});
+      const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], {header:1, raw:true, defval:''});
+      const items = parseIRD(rows);
+      if (!items || !items.length) { $('preview').innerHTML = '<p class="neg">No encontré productos. ¿Es el archivo "Estado de Inventario" del IRD?</p>'; return; }
+      S.nuevo = {archivo:f.name, items};
+      const u = items.reduce((a,p)=>a+p.stock,0), v = items.reduce((a,p)=>a+p.stock*p.precio,0);
+      $('preview').innerHTML = `<div class="card" style="background:#e8f5ee;margin-top:10px">
+        <b style="font-size:18px">${items.length} productos · ${fmtN(u)} unidades · ${fmt$(v)}</b>
+        <div class="muted">${esc(f.name)}</div>
+        <div class="muted" style="margin-top:6px">${items.slice(0,4).map(p=>esc(p.desc)).join(' · ')}${items.length>4?' …':''}</div>
+        <button class="full" onclick="crearIRD(false, this)">✅ Crear IRD de hoy y empezar a buscar</button></div>`;
+    } catch(e){ $('preview').innerHTML = `<p class="neg">No pude leer el archivo: ${esc(e.message)}</p>`; }
+  };
+  rd.readAsArrayBuffer(f); input.value = '';
+}
+async function crearIRD(forzar, btn){
+  if (btn) { btn.disabled = true; btn.textContent = 'Creando…'; }
+  try {
+    const r = await api('crear', S.nuevo, forzar);
+    if (r.duplicado) {
+      $('preview').innerHTML = `<div class="card" style="background:#fff3cd;margin-top:10px"><b>Ya existe ${esc(r.duplicado)} con estos mismos productos.</b>
+        <button class="full" onclick="abrir(${enc(r.duplicado)})">Abrir ${esc(r.duplicado)}</button>
+        <button class="sec full" onclick="crearIRD(true, this)">Crear otro IRD igual</button></div>`;
+      return;
+    }
+    $('preview').innerHTML = ''; S.nuevo = null; toast('IRD '+r.id+' creado'); abrir(r.id);
+  } catch(e){ toast('Error: '+e.message, 5000); if (btn) { btn.disabled = false; btn.textContent = '✅ Crear IRD de hoy'; } }
+}
+
+// ======================= ABRIR IRD =======================
+async function abrir(id, vista){
+  try {
+    toast('Abriendo '+id+'…', 1500);
+    const d = await api('abrir', id);
+    S.ird = d.ird; S.items = d.items; S.regs = d.regs; S.hist = d.historial || {}; S.lugares = d.lugares || []; S.mesesAlerta = d.mesesAlerta || 3;
+    S.pol = d.politica || {}; S.canje = d.canje || null; S.inv = d.inv || {prod:{}}; S.pedir = d.pedir || {lugar:true, vence:true};
+    S.byCod = {}; S.byBarra = {};
+    S.items.forEach(p => { S.byCod[p.cod] = p; if (p.barra) S.byBarra[p.barra.replace(/^0+/,'')] = p;
+      ((S.pol[p.cod]||{}).barras||[]).forEach(b => { const k = b.replace(/^0+/,''); if (!S.byBarra[k]) S.byBarra[k] = p; }); });
+    S.tomados = d.tomados || {}; S.tomaMin = d.tomaMin || 5; S.confReg = null;
+    S.cola = LS.get('cola_'+id, []); S.lugar = LS.get('lugar_'+id, ''); S.barrido = LS.get('barrido_'+id, 1);
+    S.actual = null; S.filtro = S.barrido===2 ? 'dif' : 'pend';
+    LS.set('ultimoIrd', S.ird.estado === 'Abierto' ? id : null);
+    header('IRD '+S.ird.fecha.split('-').reverse().join('-'), id+' · '+S.user.nombre);
+    $('panel').innerHTML = '';
+    pararTimer(); S.timer = setInterval(tick, 15000); flush();
+    if (vista === 'resumen' || S.ird.estado !== 'Abierto') return verResumen();
+    show('conteo'); renderLugar(S.pedir.lugar && !S.lugar); pintarTodo();
+  } catch(e){ toast('No se pudo abrir: '+e.message, 5000); }
+}
+function pararTimer(){ if (S.timer) clearInterval(S.timer); S.timer = null; }
+function setSync(t){ $('sync').textContent = t!==undefined ? t : (S.cola.length ? '⏳ '+S.cola.length+' por enviar' : '✓ sincronizado'); }
+function guardarCola(){ if (S.ird) LS.set('cola_'+S.ird.id, S.cola); setSync(); }
+async function flush(){
+  if (!S.ird || S.enviando || !S.cola.length) { if (S.ird) setSync(); return; }
+  S.enviando = true; const lote = S.cola.slice(0, 40); setSync('⏳ enviando…');
+  try {
+    const r = await api('registrar', S.ird.id, lote, EQUIPO);
+    const ids = new Set(lote.map(x=>x.id)); S.cola = S.cola.filter(x => !ids.has(x.id));
+    S.regs = r.regs; guardarCola(); pintarTodo(true);
+  } catch(e){ setSync('⚠️ sin conexión · '+S.cola.length+' por enviar'); if (/cerrado/i.test(e.message)) toast(e.message, 5000); }
+  S.enviando = false;
+  if (S.cola.length) setTimeout(flush, 4000);
+}
+async function tick(){
+  if (!S.ird) return;
+  if (S.cola.length) return flush();
+  try { const r = await api('estado', S.ird.id, S.actual || '', S.dev); S.regs = r.regs; S.ird.estado = r.estado; if (r.tomados) S.tomados = r.tomados; setSync(); pintarTodo(true); }
+  catch(e){ setSync('⚠️ sin conexión'); }
+}
+
+// ======================= CÁLCULO =======================
+function todos(){ return S.regs.concat(S.cola.map(x => Object.assign({op:S.user.nombre, pend:true}, x))); }
+function calc(){
+  const m = {};
+  S.items.forEach(p => m[p.cod] = {p, b:{1:0,2:0}, n:{1:0,2:0}, lotes:{1:[],2:[]}, no:{1:[],2:[]}, venc:{}});
+  todos().forEach(r => {
+    const x = m[r.cod]; if (!x) return; const b = Number(r.b)===2?2:1;
+    x.n[b]++;
+    if (r.tipo === 'noesta') { x.no[b].push(r); return; }
+    x.b[b] += Number(r.cant)||0; x.lotes[b].push(r);
+    if (r.vence) x.venc[r.vence] = (x.venc[r.vence]||0) + (Number(r.cant)||0);
+  });
+  return S.items.map(p => {
+    const x = m[p.cod], fin = x.n[2] ? 2 : 1;
+    x.buscado = x.n[1] + x.n[2] > 0; x.fin = fin; x.fis = x.b[fin]; x.dif = x.fis - p.stock;
+    x.est = !x.buscado ? 'pend' : x.dif===0 ? 'ok' : x.dif<0 ? 'falta' : 'sobra';
+    const lug = {}; x.lotes[fin].forEach(r => lug[r.lugar||'¿?'] = (lug[r.lugar||'¿?']||0) + (Number(r.cant)||0)); x.lug = lug;
+    x.vs = Object.keys(x.venc).filter(v => v !== 'SIN').sort(); x.alerta = x.vs.length ? alertaV(x.vs[0]) : '';
+    x.sal = x.vs.length ? salidaDe(p.cod, x.vs[0]) : null;
+    return x;
+  });
+}
+const EST = {pend:['Pendiente',''], ok:['Cuadrado','ok'], falta:['Faltante','no'], sobra:['Sobrante','warn']};
+function estTxt(x){ if (x.est==='falta' && x.fis===0) return ['No encontrado','no']; return EST[x.est]; }
+
+// ======================= LUGAR =======================
+function renderLugar(abrirSel){
+  $('lugar-card').style.display = S.pedir && !S.pedir.lugar ? 'none' : '';
+  if (S.pedir && !S.pedir.lugar) return;
+  const z = (S.lugares.find(l => l.lugar === S.lugar) || {}).zona;
+  $('lugar-txt').textContent = S.lugar ? (z ? z+' · ' : '') + S.lugar : '— elige el mueble —';
+  $('lugar-card').style.background = S.lugar ? '' : '#fff3cd';
+  if (abrirSel) elegirLugar(); else $('lugar-sel').innerHTML = '';
+}
+function elegirLugar(zona){
+  const zonas = [];
+  S.lugares.forEach(l => { const z = l.zona || 'Otros'; let g = zonas.find(x => x.z === z); if (!g) zonas.push(g = {z, ls:[]}); g.ls.push(l.lugar); });
+  const nuevo = z => `<details style="margin-top:10px" ${S.lugares.length?'':'open'}><summary class="muted">➕ Agregar un mueble que no está en la lista</summary>
+      <div class="fila" style="margin-top:8px"><input id="nl-lugar" placeholder="Nombre del mueble"><input id="nl-zona" placeholder="Zona" value="${esc(z||'')}"></div>
+      <button class="sec full" onclick="nuevoLugar()">Agregar y usar</button></details>`;
+  if (!zona) {
+    $('lugar-sel').innerHTML = `<p style="margin:10px 0 6px"><b>¿Dónde estás buscando?</b> Elige la zona:</p>
+      ${S.lugar?`<button class="full" onclick="setLugar(${enc(S.lugar)})">✔ Seguir en ${esc(S.lugar)}</button>`:''}
+      <div class="tiles">${zonas.map(g => `<button class="sec" style="padding:12px 6px" onclick="elegirLugar(${enc(g.z)})">${esc(g.z)}<div class="muted">${g.ls.length} muebles</div></button>`).join('')}</div>${nuevo('')}`;
+  } else {
+    const g = zonas.find(x => x.z === zona) || {ls:[]};
+    $('lugar-sel').innerHTML = `<div class="fila" style="margin:10px 0 6px"><b style="flex:3">${esc(zona)}: elige el mueble</b>
+        <button class="sec" style="flex:1;padding:8px" onclick="elegirLugar()">⬅ Zonas</button></div>
+      <div class="lista">${g.ls.map(l => `<div class="res ${l===S.lugar?'sel':''}" onclick="setLugar(${enc(l)})">📍 ${esc(l)}</div>`).join('')}</div>${nuevo(zona)}`;
+  }
+}
+function setLugar(l){ S.lugar = l; LS.set('lugar_'+S.ird.id, l); renderLugar(false); toast('📍 '+l, 1500); if (S.actual) pintarPanel(); window.scrollTo(0,0); }
+async function nuevoLugar(){
+  const l = $('nl-lugar').value.trim(), z = $('nl-zona').value.trim(); if (!l) return toast('Escribe el nombre del mueble');
+  try { S.lugares = await api('agregarLugar', l, z); setLugar(l); } catch(e){ toast('Error: '+e.message, 4000); }
+}
+function setBarrido(b){
+  S.barrido = b; LS.set('barrido_'+S.ird.id, b); S.filtro = b===2 ? 'dif' : 'pend';
+  toast(b===2 ? 'Barrido 2: recuento de los productos con diferencia' : 'Barrido 1', 2500); pintarTodo();
+}
+
+// ======================= PINTAR CONTEO =======================
+function pintarTodo(soloDatos){
+  if (!S.ird || !$('v-conteo').classList.contains('on')) { if (S.ird && $('v-resumen').classList.contains('on')) pintarResumen(); return; }
+  const R = calc(); S.R = R;
+  const bus = R.filter(x => x.buscado).length, en = R.filter(x => x.fis > 0).length;
+  $('prog-p').textContent = bus+'/'+R.length; $('prog-e').textContent = en; $('prog-f').textContent = R.length - bus;
+  $('prog-bar').style.width = (R.length ? Math.round(100*bus/R.length) : 0) + '%';
+  $('barridos').innerHTML = [1,2].map(b => `<span class="chip ${S.barrido===b?'on':''}" onclick="setBarrido(${b})">Barrido ${b}</span>`).join('')
+    + `<span class="muted" style="align-self:center">${S.barrido===2?'Recuento de diferencias':'Primera búsqueda'}</span>`;
+  const act = Object.keys(S.tomados||{}).map(c => `<b>${esc(S.tomados[c].dev===S.dev?'Tú':S.tomados[c].op)}</b>: ${esc((S.byCod[c]||{}).desc||c)}`);
+  $('buscando').innerHTML = act.length ? '👥 Buscando ahora · ' + act.join(' · ') : '👆 Toca un producto de la lista (o escanéalo) para tomarlo y empezar a buscarlo.';
+  const F = {pend:['Pendientes', x=>!x.buscado], dif:['Con diferencia', x=>x.buscado && x.dif!==0], sal:['Salen hasta '+nombreMes(mesActual(2)), x=>x.sal && x.sal.d<=2], venc:['Vencen ≤'+S.mesesAlerta+' m', x=>x.alerta],
+             ok:['Cuadrados', x=>x.est==='ok'], noinv:['No cuadra c/inventario', x=>{const d=cuadreInv(x); return d!=null && d!==0;}], todos:['Todos', x=>true]};
+  if (!(S.inv||{}).conectado) delete F.noinv;
+  if (S.pedir && !S.pedir.vence) { delete F.sal; delete F.venc; }
+  if (S.ciego) { delete F.dif; delete F.ok; delete F.noinv; if (!F[S.filtro]) S.filtro = 'pend'; }
+  $('filtros').innerHTML = Object.keys(F).map(k => `<span class="chip ${S.filtro===k?'on':''}" onclick="S.filtro='${k}';pintarTodo()">${F[k][0]} (${R.filter(F[k][1]).length})</span>`).join('')
+    + `<div class="muted" style="width:100%;margin-top:4px">Ordenar: <span class="chip ${S.orden!=='lab'?'on':''}" onclick="S.orden='mueble';LS.set('orden','mueble');pintarTodo()">📍 Mueble</span> <span class="chip ${S.orden==='lab'?'on':''}" onclick="S.orden='lab';LS.set('orden','lab');pintarTodo()">🏷️ Laboratorio</span></div>`;
+  const L = R.filter(F[S.filtro][1]);
+  // Pendientes: ordenados por el mueble donde se vio antes, para recorrer la sala en orden
+  const donde = x => { const h = S.hist[x.p.cod], v = invDe(x.p.cod); return (h && h.lugares && h.lugares[0]) || (v && v.lugares && Object.keys(v.lugares)[0]) || '~'; };
+  const otroK = x => tomadoPorOtro(x.p.cod) ? 1 : 0;
+  if (S.orden === 'lab') L.sort((a,b) => otroK(a) - otroK(b) || (labDe(a.p.cod)||'~').localeCompare(labDe(b.p.cod)||'~') || a.p.desc.localeCompare(b.p.desc));
+  else L.sort((a,b) => { if (S.filtro!=='pend') return a.p.desc.localeCompare(b.p.desc);
+    const da = donde(a), db = donde(b), sa = da==='~' ? 1 : 0, sb = db==='~' ? 1 : 0;
+    return otroK(a) - otroK(b) || sa - sb || da.localeCompare(db) || a.p.desc.localeCompare(b.p.desc); });
+  $('lista').innerHTML = L.length ? L.map(x => {
+    const p = x.p, [et, ec] = estTxt(x), h = S.hist[p.cod];
+    const tq = (S.tomados||{})[p.cod], to = tq && tq.dev !== S.dev;
+    return `<div class="res ${S.ciego&&x.buscado?'ok':x.est} ${S.actual===p.cod?'sel':''} ${to?'otro':''}" onclick="seleccionar(${enc(p.cod)})" style="display:flex;gap:10px;align-items:center">
+      <div class="th" data-foto="${esc(p.cod)}">${fotoImg(p.cod) || '📦'}</div><div style="flex:1;min-width:0">
+      <div class="fila"><b style="flex:4">${esc(p.desc)}</b><span style="flex:1;text-align:right"><span class="badge ${S.ciego?(x.buscado?'ok':''):ec}">${S.ciego?(x.buscado?'Buscado':'Pendiente'):et}</span></span></div>
+      ${tq ? `<div><span class="badge azul">👤 ${to ? esc(tq.op)+' lo está buscando' : 'Lo tienes tú'}</span></div>` : ''}
+      <div class="muted">🏷️ ${esc(labTxt(p.cod)||'—')}</div>
+      <div class="muted">Cod ${esc(p.cod)}${S.ciego?'':' · Sistema '+fmtN(p.stock)}${x.buscado?' · Físico '+fmtN(x.fis):''}
+        ${Object.keys(x.lug).length?' · 📍 '+esc(Object.keys(x.lug).join(', ')):''} ${x.vs.length?badgeV(x.vs[0])+' '+badgeSal(p.cod, x.vs[0]):''}</div>
+      ${!x.buscado && invDe(p.cod) && invDe(p.cod).lugares ? `<div class="muted">📋 Inventario: ${esc(Object.keys(invDe(p.cod).lugares).join(', '))}</div>`:''}
+      ${!x.buscado && h ? `<div class="muted">🕘 Antes: ${esc([].concat(h.lugares||[], h.invLugar&&!(h.lugares||[]).includes(h.invLugar)?[h.invLugar]:[]).join(', ')||'—')}${h.vences&&h.vences.length?' · vencía '+esc(h.vences.map(vTxt).join(', ')):''}</div>`:''}
+    </div></div>`; }).join('') : `<p class="muted">Nada en este filtro${S.filtro==='pend'?' 🎉 Todos los productos ya fueron buscados.':''}</p>`;
+  if (S.actual) pintarPanel(soloDatos);
+  observarFotos();
+  setSync();
+}
+
+// ======================= BUSCAR / SELECCIONAR =======================
+function resolver(raw){
+  const c = String(raw||'').trim(); if (!c) return null;
+  const sc = c.replace(/^0+/,'');
+  return S.byBarra[sc] || S.byCod[c] || S.byCod[sc] || S.items.find(p => p.barra && p.barra.replace(/^0+/,'') === sc) || null;
+}
+function procesar(raw, escaner){
+  const c = String(raw||'').trim(); if (!c) return;
+  $('codigo').value = '';
+  const p = resolver(c);
+  if (p) {
+    const esBarra = escaner || !!S.byBarra[c.replace(/^0+/,'')] || (p.barra && p.barra.replace(/^0+/,'') === c.replace(/^0+/,''));
+    if (esBarra && S.ird.estado === 'Abierto') return escaneoSuma(p.cod);
+    beep(true); seleccionar(p.cod, true); return;
+  }
+  if (/^\d{6,}$/.test(c)) { beep(false); toast('⚠️ '+c+' no está en el IRD de hoy', 3500); resumeCam(); return; }
+  const q = norm(c).split(/\s+/);
+  const res = S.items.filter(p => q.every(t => norm(p.desc+' '+p.cod).includes(t))).slice(0, 20);
+  if (res.length === 1) return seleccionar(res[0].cod, true);
+  $('panel').innerHTML = `<div class="card"><b>${res.length ? 'Elige el producto' : 'Sin resultados en el IRD para "'+esc(c)+'"'}</b>
+    ${res.map(p => `<div class="res" onclick="seleccionar(${enc(p.cod)})">${esc(p.desc)}<div class="muted">Cod ${esc(p.cod)}</div></div>`).join('')}</div>`;
+  S.actual = null;
+}
+// ---- Tomar un producto: nadie más lo busca mientras está tomado ----
+const tomadoPorOtro = cod => { const t = (S.tomados||{})[cod]; return t && t.dev !== S.dev ? t : null; };
+const hace = t => { const m = Math.max(0, Math.round((Date.now() - t) / 60000)); return m < 1 ? 'recién' : 'hace ' + m + ' min'; };
+function tomarLocal(cod){
+  Object.keys(S.tomados).forEach(c => { if (S.tomados[c].dev === S.dev) delete S.tomados[c]; });
+  if (cod) S.tomados[cod] = {op: S.user.nombre, dev: S.dev, t: Date.now()};
+}
+async function tomarSrv(cod, forzar){
+  try {
+    const r = await api('tomar', S.ird.id, cod, S.dev, !!forzar);
+    if (r.tomados) S.tomados = r.tomados;
+    if (r.ocupado && S.actual === cod) { S.actual = null; pintarOcupado(cod, r.ocupado); }
+    pintarTodo(true);
+  } catch(e) { /* sin conexión: queda tomado solo en este equipo */ }
+}
+function seleccionar(cod, flash, forzar){
+  if (S.ird.estado === 'Abierto') {
+    const t = tomadoPorOtro(cod);
+    if (t && !forzar) { beep(false); pintarOcupado(cod, t); return; }
+    tomarLocal(cod); tomarSrv(cod, forzar);
+  }
+  S.actual = cod; S.vy = null; S.vm = null; S.vsin = false; S.cant = 1; S.confReg = null;
+  pintarPanel(false, flash); pintarTodo(true);
+  setTimeout(() => { const e = $('panel'); if (e) e.scrollIntoView({behavior:'smooth', block:'start'}); }, 50);
+}
+function pintarOcupado(cod, t){
+  const p = S.byCod[cod]; if (!p) return;
+  $('panel').innerHTML = `<div class="card" style="border:2px solid #c9d4ff">
+    <div class="foto" data-foto="${esc(cod)}">${fotoImg(cod, true)}</div>
+    <b style="font-size:18px">${esc(p.desc)}</b><div class="muted">🏷️ ${esc(labTxt(cod))} · Cod ${esc(cod)}</div>
+    <div class="quien" style="font-size:16px">👤 <b>${esc(t.op)}</b> lo está buscando (${hace(t.t)}).</div>
+    <button class="full" onclick="cerrarPanel()">Elegir otro producto</button>
+    <button class="sec full" onclick="S.juntos=S.juntos||{};S.juntos[${enc(cod)}]=1;seleccionar(${enc(cod)}, false, true)">Buscarlo igual, junto a ${esc(t.op)}</button></div>`;
+  observarFotos(); resumeCam();
+  setTimeout(() => { const e = $('panel'); if (e) e.scrollIntoView({behavior:'smooth', block:'start'}); }, 50);
+}
+function cerrarPanel(){
+  if (S.actual && S.ird) { tomarLocal(null); api('soltar', S.ird.id, S.dev).then(r => { if (r && r.tomados) S.tomados = r.tomados; pintarTodo(true); }).catch(()=>{}); }
+  S.actual = null; $('panel').innerHTML = ''; pintarTodo(true); resumeCam();
+}
+
+function pintarPanel(soloDatos, flash){
+  const x = (S.R || calc()).find(y => y.p.cod === S.actual); if (!x) return;
+  const p = x.p, [et, ec] = estTxt(x), h = S.hist[p.cod] || {};
+  const lotes = x.lotes[S.barrido].concat(x.no[S.barrido]).sort((a,b) => String(b.f||'z').localeCompare(String(a.f||'z')));
+  const info = `<div class="fila"><b style="flex:4;font-size:19px">${esc(p.desc)}</b><span style="flex:1;text-align:right">${S.ciego?'':`<span class="badge ${ec}">${et}</span>`}</span></div>
+    <div class="foto" data-foto="${esc(p.cod)}">${fotoImg(p.cod, true)}</div>
+    <div style="font-weight:600;color:var(--v)">🏷️ ${esc(labTxt(p.cod)||'Laboratorio sin dato')}</div>
+    <div class="muted">Cod ${esc(p.cod)} · Barra ${esc(p.barra||'—')} · Precio ${fmt$(p.precio)}</div>
+    <div class="fila" style="margin-top:8px">
+      ${S.ciego?'':`<div><div class="muted">Sistema</div><div class="big">${fmtN(p.stock)}</div></div>`}
+      <div><div class="muted">Barrido 1</div><div class="big">${x.n[1]?fmtN(x.b[1]):'—'}</div></div>
+      <div><div class="muted">Barrido 2</div><div class="big">${x.n[2]?fmtN(x.b[2]):'—'}</div></div>
+    </div>
+    ${tomadoPorOtro(p.cod) ? `<div class="quien">👤 <b>${esc(tomadoPorOtro(p.cod).op)}</b> también lo está buscando (${hace(tomadoPorOtro(p.cod).t)}).</div>` : ''}
+    ${lineaCanje(p.cod)}
+    ${lineaInv(p, x)}
+    ${(h.lugares&&h.lugares.length)||h.invLugar ? `<div class="hint">🕘 Visto antes en <b>${esc([].concat(h.lugares||[]).join(', ')||h.invLugar)}</b>${h.fecha?' ('+esc(h.fecha)+')':''}${h.invLugar&&(h.lugares||[]).length&&!(h.lugares||[]).includes(h.invLugar)?' · inventario: '+esc(h.invLugar):''}${h.vences&&h.vences.length?' · vencía '+esc(h.vences.map(vTxt).join(', ')):''}</div>`:''}
+    <div style="margin-top:10px"><b>Registrado en barrido ${S.barrido}</b> ${lotes.length?'':'<span class="muted">— nada aún</span>'}</div>
+    ${S.ird.estado==='Abierto' && !S.pedir.vence ? `<div class="hint" style="background:#e8f5ee">📷 <b>Escanea cada unidad:</b> cada lectura del código suma 1. Para cajas grandes usa la cantidad y REGISTRAR.</div>` : ''}
+    ${agruparLotes(lotes).map(g => g.n > 1 ? `<div class="lote"><div><b>${fmtN(g.cant)} u</b> <span class="muted">(${g.n} lecturas)</span>${g.lugar?' · 📍 '+esc(g.lugar):''}
+        <div class="muted">${esc(g.op)} ${g.pend?'· ⏳ por enviar':''}</div></div></div>` : '').join('')}
+    ${lotes.filter(r => agruparLotes(lotes).find(g => g.n===1 && g.ids[0]===r.id)).map(r => `<div class="lote"><div>${r.tipo==='noesta' ? `🚫 No encontrado${r.lugar?' en <b>'+esc(r.lugar)+'</b>':''}` : `${r.lugar?'📍 <b>'+esc(r.lugar)+'</b> · ':''}<b>${fmtN(r.cant)} u</b> ${r.vence==='SIN'?'· <span class="badge">sin fecha</span>':r.vence?'· '+badgeV(r.vence)+' '+badgeSal(r.cod, r.vence):''}`}
+        <div class="muted">${esc(r.op||'')} ${r.pend?'· ⏳ por enviar':''}</div></div>
+        <button class="x" onclick="anular(${enc(r.id)})">✕</button></div>`).join('')}
+    ${lotes.some(r => r.tipo!=='noesta' && (r.pend || r.op===S.user.nombre)) && S.ird.estado==='Abierto' ? `<button class="sec" style="margin-top:6px;padding:8px 14px" onclick="quitarUno()">↩ Quitar 1</button>` : ''}`;
+  if (soloDatos && $('p-info')) { $('p-info').innerHTML = info; return; }
+  const ya = [...new Set(lotes.map(r => r.vence).concat(h.vences||[]).filter(v => v && v !== 'SIN'))].sort();
+  const anio = new Date().getFullYear();
+  $('panel').innerHTML = `<div class="card ${flash?'flash-ok':''}">
+    <div id="p-info">${info}</div>
+    ${S.ird.estado!=='Abierto' ? '<p class="neg">Este IRD está cerrado. Reábrelo desde Inicio para registrar.</p>' : `
+    <hr style="border:0;border-top:1px solid #eef1ef;margin:12px 0">
+    <div class="muted">Cantidad encontrada${S.pedir.lugar?` en <b>${esc(S.lugar||'— elige el mueble —')}</b>`:''}</div>
+    <div class="qty"><button type="button" class="sec" onclick="paso(-1)">−</button>
+      <input id="cant" type="number" inputmode="numeric" value="${S.cant||1}" onchange="S.cant=Number(this.value)||0">
+      <button type="button" class="sec" onclick="paso(1)">+</button></div>
+    <div class="chips" style="justify-content:center">${[1,2,3,4,5,6,10,12].map(n=>`<span class="chip" onclick="S.cant=${n};$('cant').value=${n}">${n}</span>`).join('')}</div>
+    ${S.pedir.vence ? `<div class="muted" style="margin-top:6px">Vencimiento (mes/año impreso en el envase)</div>
+    ${ya.length?`<div class="chips">${ya.map(v=>`<span class="chip" data-v="${v}" onclick="setV(${v.slice(0,4)},${Number(v.slice(5))})">↺ ${vTxt(v)}</span>`).join('')}</div>`:''}
+    <div class="chips" id="v-anios">${[anio-1,anio,anio+1,anio+2,anio+3,anio+4,anio+5].map(y=>`<span class="chip" data-y="${y}" onclick="setV(${y},S.vm)">${y}</span>`).join('')}</div>
+    <div class="meses" id="v-meses">${MES.map((m,i)=>`<span class="chip" data-m="${i+1}" onclick="setV(S.vy,${i+1})">${m}</span>`).join('')}</div>
+    <div class="fila"><span class="chip" id="v-sin" style="flex:0 0 auto" onclick="setSin()">Sin fecha visible</span><div class="vsel" id="v-sel" style="text-align:right"></div></div>` : ''}
+    <button class="full" id="btn-reg" style="font-size:18px;padding:16px" onclick="registrar()">✔ REGISTRAR</button>
+    <div class="fila"><button class="sec" id="btn-noesta" onclick="noEsta()">🚫 ${S.pedir.lugar?'No está en este mueble':'No lo encontré'}</button>
+      <button class="sec" onclick="cerrarPanel()">Otro producto</button></div>`}
+  </div>`;
+  pintarV(); observarFotos();
+}
+// Stock real según la app de inventario
+const invDe = cod => ((S.inv||{}).prod||{})[cod] || null;
+// Laboratorio: de StockActual (app de inventario) o, si no está, de la política de canje
+const labDe = cod => { const v = invDe(cod); return v && v.lab ? v.lab : ((S.pol||{})[cod]||{}).lab || ''; };
+const labTxt = cod => { const v = invDe(cod); return v && v.lab ? (v.codLab ? v.codLab+' · ' : '')+v.lab : labDe(cod); };
+function cuadreInv(x){ const v = invDe(x.p.cod); if (!x.buscado || !v || v.esperado==null) return null; return x.fis - v.esperado; }
+function lineaInv(p, x){
+  if (!(S.inv||{}).conectado) return '';
+  const v = invDe(p.cod);
+  if (!v) return '<div class="hint">📋 Inventario: sin datos de este producto</div>';
+  const lug = v.lugares ? Object.keys(v.lugares).map(k => `${esc(k)}: ${v.lugares[k]}`).join(' · ') : '';
+  const d = cuadreInv(x);
+  const cu = d==null ? '' : d===0 ? ' <span class="badge ok">✓ Cuadra con inventario</span>' : ` <span class="badge no">No cuadra (${d>0?'+':''}${d})</span>`;
+  return `<div class="hint">📋 <b>Inventario (otra app)</b>: sistema hoy <b>${v.stockHoy!=null?fmtN(v.stockHoy):'—'}</b>
+    ${v.contado!=null ? ` · contado <b>${fmtN(v.contado)}</b> el ${esc(v.fecha||'')} · esperado hoy <b>${v.esperado!=null?fmtN(v.esperado):'—'}</b>` : ' · <span class="muted">aún no contado</span>'}${cu}
+    ${lug?`<div class="muted">📍 ${lug}</div>`:''}</div>`;
+}
+// Agrupa las lecturas de 1 unidad por operario, mueble y vencimiento
+function agruparLotes(lotes){
+  const g = {};
+  lotes.forEach(r => {
+    const k = r.tipo==='noesta' ? 'no_'+r.id : (Number(r.cant)===1 ? [r.op||'', r.lugar||'', r.vence||''].join('|') : 'u_'+r.id);
+    const x = g[k] = g[k] || {op:r.op||'', lugar:r.lugar||'', cant:0, n:0, ids:[], pend:false};
+    x.cant += Number(r.cant)||0; x.n++; x.ids.push(r.id); x.pend = x.pend || !!r.pend;
+  });
+  return Object.values(g);
+}
+// Política del producto: qué vencimiento se devuelve este mes y los 2 siguientes
+function lineaCanje(cod){
+  const po = S.pol[cod];
+  if (!po) return S.canje ? '<div class="hint">🏷️ Sin información en la política de canje</div>' : '';
+  const obs = po.obs ? ` · <span class="badge azul">${esc(po.obs)}</span>` : '';
+  if (po.k==null) return `<div class="hint">🏷️ <b>Sin canje</b> (no se devuelve al laboratorio)${obs}</div>`;
+  return `<div class="hint">🏷️ Canje <b>${esc(po.dev)}</b>${obs} · se devuelve lo que vence:
+    ${[0,1,2].map(i => `<b>${capi(nombreMes(mesActual(i))).slice(0,3)}: ${vTxt(sumarMeses(mesActual(i), po.k))}</b>`).join(' · ')}</div>`;
+}
+function paso(d){ const e = $('cant'); e.value = Math.max(0, (Number(e.value)||0) + d); S.cant = Number(e.value); }
+function setV(y, m){ S.vsin = false; if (y) S.vy = y; if (m) S.vm = m; pintarV(); }
+function setSin(){ S.vsin = !S.vsin; if (S.vsin) { S.vy = null; S.vm = null; } pintarV(); }
+function venceSel(){ return S.vsin ? 'SIN' : (S.vy && S.vm ? S.vy+'-'+String(S.vm).padStart(2,'0') : ''); }
+function pintarV(){
+  if (!$('v-sel')) return;
+  document.querySelectorAll('#v-anios .chip').forEach(e => e.classList.toggle('on', Number(e.dataset.y)===S.vy));
+  document.querySelectorAll('#v-meses .chip').forEach(e => e.classList.toggle('on', Number(e.dataset.m)===S.vm));
+  $('v-sin').classList.toggle('on', S.vsin);
+  const v = venceSel();
+  $('v-sel').innerHTML = v ? (v==='SIN' ? 'Sin fecha' : badgeV(v).replace('class="badge','style="font-size:18px" class="badge')+'<div>'+badgeSal(S.actual, v)+'</div>') : (S.vy ? '<span class="muted">elige el mes</span>' : S.vm ? '<span class="muted">elige el año</span>' : '<span class="muted">sin elegir</span>');
+}
+function nuevoReg(o){
+  const r = Object.assign({id:uid(), cod:S.actual, b:S.barrido, lugar:S.lugar, f:new Date().toISOString()}, o);
+  S.cola.push(r); guardarCola(); flush();
+}
+// Cada lectura del código de barra suma 1 unidad al producto (lo toma si no lo tenías)
+function beepSuma(){ try{ const a=new (window.AudioContext||window.webkitAudioContext)(); [0,90].forEach(d=>{ const o=a.createOscillator(), g=a.createGain(); o.frequency.value=1500; o.connect(g); g.connect(a.destination); g.gain.value=.15; o.start(a.currentTime+d/1000); o.stop(a.currentTime+(d+60)/1000); }); setTimeout(()=>a.close(),400);}catch(e){} try{ navigator.vibrate && navigator.vibrate(40); }catch(e){} }
+function miTotal(cod){ return todos().filter(r => r.cod===cod && (Number(r.b)||1)===S.barrido && r.tipo!=='noesta').reduce((a,r)=>a+(Number(r.cant)||0),0); }
+function escaneoSuma(cod){
+  if (S.actual !== cod) {
+    const t = tomadoPorOtro(cod);
+    if (t && !(S.juntos||{})[cod]) { beep(false); pintarOcupado(cod, t); return; }
+    seleccionar(cod, true, !!t);
+  }
+  if (S.pedir.vence) { beep(true); toast('Ingresa el vencimiento y toca REGISTRAR', 2500); resumeCam(); return; }
+  if (S.pedir.lugar && !S.lugar) { toast('Primero elige el mueble'); renderLugar(true); window.scrollTo(0,0); return; }
+  nuevoReg({cant:1, vence:'', tipo:'conteo', lugar: S.pedir.lugar ? S.lugar : ''});
+  beepSuma();
+  const p = S.byCod[cod];
+  toast(`+1 · ${p.desc} · llevas ${fmtN(miTotal(cod))}`, 1800);
+  pintarTodo(); pintarPanel(false, true);
+  setTimeout(resumeCam, 700);
+}
+function quitarUno(){
+  const mios = todos().filter(r => r.cod===S.actual && (Number(r.b)||1)===S.barrido && r.tipo!=='noesta' && (r.pend || r.op===S.user.nombre))
+    .sort((a,b) => String(a.f||'').localeCompare(String(b.f||'')));
+  const u = mios[mios.length-1]; if (!u) return toast('No tienes lecturas que quitar');
+  if ((Number(u.cant)||0) > 1) return anular(u.id);
+  anular(u.id); toast('↩ Quitado 1');
+}
+function confirmarOtro(btnId){
+  const t = tomadoPorOtro(S.actual);
+  if (!t || S.confReg === S.actual || (S.juntos||{})[S.actual]) return true;
+  S.confReg = S.actual; beep(false);
+  const b = $(btnId); if (b) { b.textContent = `⚠️ ${t.op} también lo está buscando. Toca de nuevo para registrar`; b.style.background = 'var(--a)'; }
+  return false;
+}
+function registrar(){
+  if (!confirmarOtro('btn-reg')) return;
+  if (S.pedir.lugar && !S.lugar) { toast('Primero elige el mueble'); renderLugar(true); window.scrollTo(0,0); return; }
+  const cant = Number($('cant').value); if (!(cant > 0)) return toast('Ingresa la cantidad');
+  const v = S.pedir.vence ? venceSel() : '';
+  if (S.pedir.vence && !v) return toast('Elige el vencimiento (o "Sin fecha visible")', 3000);
+  nuevoReg({cant, vence:v, tipo:'conteo', lugar: S.pedir.lugar ? S.lugar : ''}); beep(true);
+  toast(`✔ ${cant} u${S.pedir.lugar?' · '+S.lugar:''}${v?' · '+vTxt(v):''}`);
+  S.vy = null; S.vm = null; S.vsin = false; S.cant = 1;
+  pintarTodo(); pintarPanel(false, true); resumeCam();
+}
+function noEsta(){
+  if (!confirmarOtro('btn-noesta')) return;
+  if (S.pedir.lugar && !S.lugar) { toast('Primero elige el mueble'); renderLugar(true); window.scrollTo(0,0); return; }
+  nuevoReg({cant:0, vence:'', tipo:'noesta', lugar: S.pedir.lugar ? S.lugar : ''}); beep(false); toast(S.pedir.lugar ? '🚫 Anotado: no está en '+S.lugar : '🚫 Anotado: no encontrado');
+  pintarTodo(); pintarPanel(); resumeCam();
+}
+async function anular(id){
+  if (S.cola.some(x => x.id === id)) { S.cola = S.cola.filter(x => x.id !== id); guardarCola(); pintarTodo(); pintarPanel(); return; }
+  try { const r = await api('anular', S.ird.id, id); S.regs = r.regs; toast('Registro anulado'); pintarTodo(); pintarPanel(); }
+  catch(e){ toast('No se pudo anular: '+e.message, 4000); }
+}
+
+// ======================= FOTOS (cruzverde.cl) =======================
+S.fotos = {};
+function fotoImg(cod, grande){
+  const f = S.fotos[cod]; if (!f || f==='pend') return '';
+  const w = grande ? 400 : 120;
+  return `<img src="${esc(f.url)}?sw=${w}&sh=${w}&sm=fit" data-src="${esc(f.url)}" onerror="if(!this.dataset.r){this.dataset.r=1;this.src=this.dataset.src}else{this.replaceWith('📦')}" alt="" loading="lazy">`;
+}
+let FOTO_OBS = null; const FOTO_Q = new Set(); let fotoTimer = null;
+function observarFotos(){
+  const cajas = [...document.querySelectorAll('[data-foto]')];
+  cajas.forEach(c => { if (S.fotos[c.dataset.foto] && S.fotos[c.dataset.foto]!=='pend' && !c.querySelector('img')) c.innerHTML = fotoImg(c.dataset.foto, c.classList.contains('foto')); });
+  const pend = cajas.filter(c => !(c.dataset.foto in S.fotos) || S.fotos[c.dataset.foto]==='pend');
+  if (!pend.length) return;
+  if (!('IntersectionObserver' in window)) return pedirFotos(pend.slice(0,30).map(c => c.dataset.foto));
+  if (FOTO_OBS) FOTO_OBS.disconnect();
+  FOTO_OBS = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { FOTO_OBS.unobserve(e.target); pedirFotos([e.target.dataset.foto]); } }), {rootMargin:'300px'});
+  pend.forEach(c => FOTO_OBS.observe(c));
+}
+function pedirFotos(cods){ cods.forEach(c => { if (!(c in S.fotos) || S.fotos[c]==='pend') FOTO_Q.add(c); }); if (!fotoTimer && FOTO_Q.size) fotoTimer = setTimeout(flushFotos, 120); }
+async function flushFotos(){
+  fotoTimer = null; if (!S.ird) return;
+  const lote = [...FOTO_Q].slice(0, 12); lote.forEach(c => FOTO_Q.delete(c));
+  try {
+    const r = await api('fotos', lote, 6);
+    lote.forEach(c => {
+      S.fotos[c] = r[c] === undefined ? '' : r[c];
+      if (r[c] === 'pend') FOTO_Q.add(c);
+      document.querySelectorAll(`[data-foto="${c}"]`).forEach(e => { const h = fotoImg(c, e.classList.contains('foto')); if (h) e.innerHTML = h; });
+    });
+  } catch(e) { lote.forEach(c => { delete S.fotos[c]; }); }
+  if (FOTO_Q.size) fotoTimer = setTimeout(flushFotos, 400);
+}
+
+// ======================= CÁMARA =======================
+const FORMATOS = () => { const F = Html5QrcodeSupportedFormats; return [F.EAN_13, F.EAN_8, F.UPC_A, F.UPC_E, F.CODE_128]; };
+async function toggleCam(){ S.camOn ? stopCam() : startCam(); }
+async function startCam(){
+  try {
+    $('reader').style.display='block';
+    S.cam = S.cam || new Html5Qrcode('reader', {formatsToSupport:FORMATOS(), experimentalFeatures:{useBarCodeDetectorIfSupported:true}, verbose:false});
+    await S.cam.start({facingMode:'environment'}, {fps:12, qrbox:{width:300, height:140}, aspectRatio:1.6}, onLectura, ()=>{});
+    S.camOn = true; $('btn-cam').textContent = '⏹ Detener cámara';
+  } catch(e){ $('reader').style.display='none'; S.camOn=false; toast('No se pudo abrir la cámara ('+(e.name||e)+'). Revisa el permiso de cámara en Chrome.', 6000); }
+}
+async function stopCam(){
+  if (S.cam && S.camOn) { try { await S.cam.stop(); } catch(e){} }
+  S.camOn=false; if ($('reader')) $('reader').style.display='none'; if ($('btn-cam')) $('btn-cam').textContent='📷 Cámara en vivo';
+}
+function onLectura(txt){
+  const now = Date.now(), c = S.cand || {};
+  if (c.v === txt && now - c.t < 1500) c.n++; else { c.v = txt; c.n = 1; }
+  c.t = now; S.cand = c; if (c.n < 2) return;      // 2 lecturas iguales = lectura confiable
+  S.cand = {};
+  if (txt === S.ultimo.c && now - S.ultimo.t < 1500) return;
+  S.ultimo = {c:txt, t:now};
+  try { S.cam.pause(true); } catch(e){}
+  S.origen = 'escaner'; procesar(txt, true);
+}
+function resumeCam(){ if (S.cam && S.camOn) { try { S.cam.resume(); } catch(e){} } }
+async function leerFoto(input){
+  const f = input.files[0]; if (!f) return; toast('Leyendo código…', 8000);
+  try {
+    S.lectorFoto = S.lectorFoto || new Html5Qrcode('reader-file', {formatsToSupport:FORMATOS(), experimentalFeatures:{useBarCodeDetectorIfSupported:true}, verbose:false});
+    const txt = await S.lectorFoto.scanFile(f, false); toast('Código: '+txt, 1200); procesar(txt, true);
+  } catch(e){ beep(false); toast('No pude leer el código. Toma la foto a unos 15 cm, con las barras horizontales.', 5000); }
+  input.value='';
+}
+
+// ======================= RESUMEN =======================
+function verResumen(){ stopCam(); show('resumen'); pintarResumen(); }
+function volverConteo(){ if (S.ird && S.ird.estado==='Abierto') { show('conteo'); renderLugar(false); pintarTodo(); } else irInicio(); }
+function filasResumen(){
+  return calc().map(x => {
+    const [et] = estTxt(x);
+    return {cod:x.p.cod, desc:x.p.desc, barra:x.p.barra, stock:x.p.stock, precio:x.p.precio,
+      b1: x.n[1] ? x.b[1] : '', b2: x.n[2] ? x.b[2] : '', fis: x.buscado ? x.fis : '', dif: x.buscado ? x.dif : '',
+      val: x.buscado ? x.dif * x.p.precio : '', est:x.est, estTxt:et,
+      lugares: Object.keys(x.lug).map(k => k+': '+x.lug[k]).join(' · '),
+      venc: Object.keys(x.venc).sort().map(v => vTxt(v)+' ('+x.venc[v]+')').join(' · '),
+      primero: x.vs[0]||'', alerta: x.alerta, sal: x.sal, canje: (S.pol[x.p.cod]||{}).dev || '',
+      hoy: (invDe(x.p.cod)||{}).stockHoy, invc: (invDe(x.p.cod)||{}).contado, inve: (invDe(x.p.cod)||{}).esperado, cuadre: cuadreInv(x),
+      lab: labTxt(x.p.cod),
+      invlug: invDe(x.p.cod) && invDe(x.p.cod).lugares ? Object.keys(invDe(x.p.cod).lugares).map(k=>k+': '+invDe(x.p.cod).lugares[k]).join(' · ') : ''};
+  });
+}
+function pintarResumen(){
+  const F = filasResumen(); S.F = F;
+  const bus = F.filter(x => x.est!=='pend'), neg = F.filter(x => x.dif!=='' && x.dif<0), pos = F.filter(x => x.dif!=='' && x.dif>0);
+  const vt = F.reduce((a,x) => a + (x.val||0), 0);
+  $('r-tiles').innerHTML = `
+    <div class="tile"><span class="muted">Buscados</span><b>${bus.length}/${F.length}</b></div>
+    <div class="tile"><span class="muted">Cuadrados</span><b class="pos">${F.filter(x=>x.est==='ok').length}</b></div>
+    <div class="tile"><span class="muted">Faltantes · Sobrantes</span><b><span class="neg">${neg.length}</span> · <span style="color:var(--a)">${pos.length}</span></b></div>
+    <div class="tile"><span class="muted">Valor diferencia</span><b class="${vt<0?'neg':vt>0?'pos':''}">${fmt$(vt)}</b></div>
+    <div class="tile"><span class="muted">Unidades sistema</span><b>${fmtN(F.reduce((a,x)=>a+x.stock,0))}</b></div>
+    <div class="tile"><span class="muted">Unidades físicas</span><b>${fmtN(bus.reduce((a,x)=>a+(x.fis||0),0))}</b></div>
+    <div class="tile"><span class="muted">Salen hasta ${nombreMes(mesActual(2))} (canje)</span><b style="color:var(--a)">${F.filter(x=>x.sal&&x.sal.d<=2).length}</b></div>
+    <div class="tile"><span class="muted">Vencidos</span><b class="neg">${F.filter(x=>x.alerta==='vencido').length}</b></div>
+    ${(S.inv||{}).conectado ? `<div class="tile"><span class="muted">Cuadran con inventario</span><b class="pos">${F.filter(x=>x.cuadre===0).length}</b></div>
+    <div class="tile"><span class="muted">No cuadran con inventario</span><b class="neg">${F.filter(x=>x.cuadre!=null&&x.cuadre!==0).length}</b></div>
+    <div class="tile"><span class="muted">Sistema IRD vs hoy</span><b>${F.filter(x=>x.hoy!=null&&x.hoy!==x.stock).length} cambiaron</b></div>
+    <div class="tile"><span class="muted">Stock del inventario</span><b style="font-size:14px">${esc(S.inv.stockAl||'—')}</b></div>` : ''}`;
+  $('r-ayuda').innerHTML = `Para digitar en el sistema: columnas <b>Barrido 1</b> y <b>Barrido 2</b>. ${F.length-bus.length ? `<span class="neg">Quedan ${F.length-bus.length} productos sin buscar.</span>` : '✓ Todos los productos fueron buscados.'}
+    <span class="muted"> · Estado: ${esc(S.ird.estado)}${S.ird.hoja?' · hoja "'+esc(S.ird.hoja)+'"':''}</span>`;
+  const C = {todos:['Todos',x=>1], pend:['Pendientes',x=>x.est==='pend'], falta:['Faltantes',x=>x.est==='falta'], sobra:['Sobrantes',x=>x.est==='sobra'], ok:['Cuadrados',x=>x.est==='ok'], sal:['Salen hasta '+nombreMes(mesActual(2)),x=>x.sal&&x.sal.d<=2], venc:['Vencen ≤'+S.mesesAlerta+' m / vencidos',x=>x.alerta], noinv:['No cuadra c/inventario',x=>x.cuadre!=null&&x.cuadre!==0]};
+  $('r-chips').innerHTML = Object.keys(C).map(k => `<span class="chip ${S.rfiltro===k?'on':''}" onclick="S.rfiltro='${k}';pintarResumen()">${C[k][0]} (${F.filter(C[k][1]).length})</span>`).join('');
+  const L = F.filter(C[S.rfiltro][1]);
+  const abierto = S.ird.estado === 'Abierto';
+  $('r-tabla').innerHTML = `<tr><th>Producto</th><th class="n">Sistema</th><th class="n">Barrido 1</th><th class="n">Barrido 2</th><th class="n">Dif.</th><th class="n">$ Dif.</th><th>Dónde está</th><th>Vencimientos</th>${(S.inv||{}).conectado?'<th class="n">Sistema hoy</th><th class="n">Inventario esperado</th><th>Cuadre</th>':''}</tr>`
+    + L.map(x => `<tr class="${abierto?'click':''}" ${abierto?`onclick="irProducto(${enc(x.cod)})"`:''}>
+      <td><b>${esc(x.desc)}</b><div class="muted">${esc(x.cod)} · ${esc(x.lab)} · <span class="badge ${EST[x.est][1]}">${esc(x.estTxt)}</span></div></td>
+      <td class="n">${fmtN(x.stock)}</td><td class="n"><b>${x.b1===''?'—':fmtN(x.b1)}</b></td><td class="n"><b>${x.b2===''?'—':fmtN(x.b2)}</b></td>
+      <td class="n ${x.dif<0?'neg':x.dif>0?'pos':''}">${x.dif===''?'':(x.dif>0?'+':'')+fmtN(x.dif)}</td>
+      <td class="n ${x.val<0?'neg':x.val>0?'pos':''}">${x.val===''?'':fmt$(x.val)}</td>
+      <td>${esc(x.lugares)}</td><td>${x.primero?badgeV(x.primero)+' '+badgeSal(x.cod, x.primero):''} <span class="muted">${esc(x.venc)}</span></td>
+      ${(S.inv||{}).conectado ? `<td class="n">${x.hoy!=null?fmtN(x.hoy):'—'}</td><td class="n">${x.inve!=null?fmtN(x.inve):'—'}<div class="muted">${esc(x.invlug)}</div></td>
+      <td>${x.cuadre==null?'':x.cuadre===0?'<span class="badge ok">Cuadra</span>':`<span class="badge no">${x.cuadre>0?'+':''}${x.cuadre}</span>`}</td>` : ''}</tr>`).join('');
+  $('btn-cerrar').style.display = abierto ? '' : 'none';
+  $('btn-cerrar').textContent = '🔒 Cerrar IRD'; S.confirmar = false;
+}
+function irProducto(cod){ show('conteo'); renderLugar(false); S.filtro = 'todos'; seleccionar(cod); }
+async function cerrarIRD(){
+  const b = $('btn-cerrar');
+  if (!S.confirmar) { S.confirmar = true; const pend = S.F.filter(x=>x.est==='pend').length; b.textContent = pend ? `⚠️ Quedan ${pend} sin buscar. Toca de nuevo para cerrar` : '¿Seguro? Toca de nuevo para cerrar'; return; }
+  if (S.cola.length) { await flush(); if (S.cola.length) return toast('Hay registros sin enviar. Revisa la conexión.', 5000); }
+  b.disabled = true; b.textContent = 'Cerrando…';
+  try {
+    const r = await api('cerrar', S.ird.id); S.ird.estado = 'Cerrado'; S.ird.hoja = r.hoja; LS.set('ultimoIrd', null);
+    pintarResumen();
+    $('r-cerrado').innerHTML = `<div class="card" style="background:#e8f5ee;margin-top:12px"><b>✔ IRD cerrado.</b> Se creó la hoja "${esc(r.hoja)}".
+      <a class="btn full" href="${esc(r.url)}" target="_blank">Abrir hoja en Google Sheets</a></div>`;
+  } catch(e){ toast('No se pudo cerrar: '+e.message, 5000); }
+  b.disabled = false;
+}
+function exportarResumen(){
+  const F = S.F || filasResumen();
+  const aoa = [['Producto','Descripción','Código barras','Stock sistema','Barrido 1','Barrido 2','Físico','Diferencia','Valor diferencia','Estado','Dónde está','Vencimientos','Vence primero','Alerta','Canje','Sale en','Salida','Sistema hoy','Contado inventario','Esperado hoy (inventario)','Cuadre IRD vs inventario','Muebles (inventario)','Laboratorio']]
+    .concat(F.map(x => [x.cod, x.desc, x.barra, x.stock, x.b1, x.b2, x.fis, x.dif, x.val, x.estTxt, x.lugares, x.venc, vTxt(x.primero), x.alerta==='vencido'?'VENCIDO':x.alerta==='porvencer'?'Por vencer':'', x.canje==='NO'?'Sin canje':x.canje, x.sal?vTxt(x.sal.s):'', x.sal&&x.sal.d<=2?txtSal(x.sal):'', x.hoy??'', x.invc??'', x.inve??'', x.cuadre==null?'':x.cuadre===0?'Cuadra':'No cuadra ('+(x.cuadre>0?'+':'')+x.cuadre+')', x.invlug, x.lab]));
+  const ws = XLSX.utils.aoa_to_sheet(aoa); ws['!cols'] = [10,32,15,8,8,8,8,9,11,12,28,28,10,10,9,9,16,9,9,10,16,30,24].map(w=>({wch:w}));
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'IRD');
+  XLSX.writeFile(wb, S.ird.id+'.xlsx');
+}
+
+// ======================= POR VENCER =======================
+async function verVenc(){
+  stopCam(); show('venc'); header('SALIDAS Y VENCIMIENTOS', 'Local 1088 · '+S.user.nombre);
+  $('v-tabla').innerHTML = '<tr><td class="muted">Cargando…</td></tr>';
+  try {
+    const r = await api('vencimientos', null); S.venc = r.lista; S.mesesAlerta = r.mesesAlerta || 3; S.canje = r.canje;
+    $('v-canje').innerHTML = canjeTxt(r.canje);
+    pintarVenc();
+  } catch(e){ $('v-tabla').innerHTML = `<tr><td class="neg">${esc(e.message)}</td></tr>`; }
+}
+function filtrosVenc(){
+  const m = i => capi(nombreMes(mesActual(i)));
+  return [['atras','Debió salir', x=>x.mesesSalida!=null && x.mesesSalida<0, 'r'],
+          ['m0','Sale este mes ('+m(0)+')', x=>x.mesesSalida===0],
+          ['m1',m(1), x=>x.mesesSalida===1], ['m2',m(2), x=>x.mesesSalida===2],
+          ['sin','Sin canje: vence ≤'+S.mesesAlerta+' m', x=>x.k==null && x.meses<=S.mesesAlerta],
+          ['venc','Vencidos', x=>x.meses<0, 'r'], ['todos','Todos', x=>true]];
+}
+function pintarVenc(){
+  if (!S.venc) return;
+  const F = filtrosVenc(), q = norm($('v-buscar').value).trim();
+  const base = S.venc.filter(x => !q || norm(x.desc+' '+x.cod+' '+x.lugares).includes(q));
+  const f = F.find(z => z[0]===S.vfiltro) || F[1];
+  $('v-chips').innerHTML = F.map(([k,t,fn,c]) => `<span class="chip ${c||''} ${f[0]===k?'on':''}" onclick="S.vfiltro='${k}';pintarVenc()">${t} (${base.filter(fn).length})</span>`).join('');
+  const L = base.filter(f[2]).sort((a,b) => (a.salida||a.vence).localeCompare(b.salida||b.vence) || a.desc.localeCompare(b.desc));
+  $('v-tiles').innerHTML = `<div class="tile"><span class="muted">Productos</span><b>${new Set(L.map(x=>x.cod)).size}</b></div>
+    <div class="tile"><span class="muted">Unidades</span><b>${fmtN(L.reduce((a,x)=>a+x.cant,0))}</b></div>
+    <div class="tile"><span class="muted">Valor venta</span><b>${fmt$(L.reduce((a,x)=>a+x.cant*x.precio,0))}</b></div>
+    <div class="tile"><span class="muted">Debieron salir</span><b class="neg">${L.filter(x=>x.mesesSalida!=null&&x.mesesSalida<0).length}</b></div>`;
+  const sal = x => x.k==null ? '<span class="badge">Sin canje</span>' : !x.salida ? '' :
+    `<span class="badge ${x.mesesSalida<0?'no':x.mesesSalida===0?'nar':x.mesesSalida<=2?'warn':''}">📦 ${esc(txtSal({s:x.salida, d:x.mesesSalida}))}</span>`;
+  $('v-tabla').innerHTML = `<tr><th>Sale</th><th>Vence</th><th>Producto</th><th class="n">Unid.</th><th>Dónde</th><th>Contado</th></tr>`
+    + (L.length ? L.map(x => `<tr><td>${sal(x)}</td><td>${badgeV(x.vence)}</td>
+      <td><b>${esc(x.desc)}</b><div class="muted">${esc(x.cod)}${x.lab?' · '+esc(x.lab):''}${x.canje?' · canje '+esc(x.canje==='NO'?'NO':x.canje):''}${x.obs?' · '+esc(x.obs):''}</div></td>
+      <td class="n">${fmtN(x.cant)}</td><td>${esc(x.lugares)}</td><td class="muted">${esc(x.fecha)}<br>${esc(x.ird)}</td></tr>`).join('')
+      : '<tr><td colspan="6" class="muted">Nada en este filtro.</td></tr>');
+}
+function exportarVenc(){
+  if (!S.venc) return;
+  const aoa = [['Sale en','Salida','Vence','Producto','Descripción','Laboratorio','Canje','Observación','Unidades','Valor venta','Dónde','Contado el','IRD']]
+    .concat(S.venc.map(x => [vTxt(x.salida), x.k==null?'Sin canje':x.salida?txtSal({s:x.salida,d:x.mesesSalida}):'', vTxt(x.vence), x.cod, x.desc, x.lab||'', x.canje==='NO'?'Sin canje':x.canje, x.obs||'', x.cant, x.cant*x.precio, x.lugares, x.fecha, x.ird]));
+  const ws = XLSX.utils.aoa_to_sheet(aoa); ws['!cols'] = [9,18,9,10,34,9,10,9,11,26,11,16].map(w=>({wch:w}));
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Salidas');
+  XLSX.writeFile(wb, 'Salidas IRD '+new Date().toISOString().slice(0,10)+'.xlsx');
+}
+
+// ======================= POLÍTICA DE CANJE =======================
+function canjeTxt(c){
+  if (!c) return '<span class="neg">⚠️ Sin política de canje cargada: no se puede calcular la fecha de salida.</span>';
+  const al = c.mes && c.mes < mesActual(0) ? ` <span class="neg">⚠️ Carga la de ${capi(nombreMes(mesActual(0)))}.</span>` : '';
+  return `Cargada: <b>${esc(c.etiqueta||c.mes)}</b> · ${fmtN(c.filas)} filas · ${esc(String(c.fecha).slice(0,10))}${al}`;
+}
+function parseCanje(wb, nombre){
+  const N = v => norm(v).replace(/[^a-z0-9]/g,'');
+  let filas = null, mes = '', etiqueta = '';
+  // Mes: título "POLÍTICA DE CANJE NOVIEMBRE 2026" o nombre del archivo
+  const buscaMes = t => { const m = new RegExp('('+MESL.join('|')+')[\\s_-]*(\\d{4})','i').exec(norm(t)); return m ? {mes:m[2]+'-'+String(MESL.indexOf(m[1].toLowerCase())+1).padStart(2,'0'), et:capi(m[1].toLowerCase())+' '+m[2]} : null; };
+  for (const sn of wb.SheetNames) {
+    const rows = XLSX.utils.sheet_to_json(wb.Sheets[sn], {header:1, raw:true, defval:''});
+    if (!mes) { for (const r of rows.slice(0,3)) { const x = buscaMes((r||[]).join(' ')); if (x && /canje/i.test((r||[]).join(' '))) { mes = x.mes; etiqueta = x.et; break; } } }
+    if (filas) continue;
+    const hi = rows.slice(0,15).findIndex(r => r && r.some(c => N(c)==='codigodebarras') && r.some(c => N(c)==='devolver'));
+    if (hi < 0) continue;
+    const h = rows[hi].map(N), c = k => h.indexOf(k);
+    const ib = c('codigodebarras'), ic = c('codigoproducto'), id = c('devolver'), io = c('observacion'), il = h.indexOf('nombrelaboratorio') >= 0 ? h.indexOf('nombrelaboratorio') : c('laboratorio');
+    const t = v => typeof v === 'number' ? String(Math.round(v)) : String(v==null?'':v).trim();
+    filas = [];
+    for (let i = hi+1; i < rows.length; i++) {
+      const r = rows[i] || []; const cod = t(r[ic]); if (!cod) continue;
+      const b = t(r[ib]);
+      filas.push([/^\d+$/.test(b) ? b : '', cod, t(r[id]), io>=0 ? t(r[io]) : '', il>=0 ? t(r[il]) : '']);
+    }
+  }
+  if (!mes) { const x = buscaMes(nombre); if (x) { mes = x.mes; etiqueta = x.et; } }
+  return filas ? {filas, mes, etiqueta} : null;
+}
+function leerCanje(input){
+  const f = input.files[0]; if (!f) return;
+  $('canje-prev').innerHTML = '<p class="muted">Leyendo archivo… (unos segundos)</p>';
+  const rd = new FileReader();
+  rd.onload = ev => setTimeout(() => {
+    try {
+      const wb = XLSX.read(new Uint8Array(ev.target.result), {type:'array', dense:true});
+      const r = parseCanje(wb, f.name);
+      if (!r || !r.filas.length) { $('canje-prev').innerHTML = '<p class="neg">No encontré las columnas "Código de barras", "Código Producto" y "Devolver". ¿Es el Validador de política de canje?</p>'; return; }
+      S.nuevoCanje = Object.assign(r, {archivo:f.name});
+      const prods = {}; r.filas.forEach(x => prods[x[1]] = x[2]);
+      const con = Object.values(prods).filter(d => /madv|^mdv/i.test(d)).length;
+      $('canje-prev').innerHTML = `<div class="card" style="background:#e8f5ee;margin-top:10px">
+        <b>${esc(r.etiqueta || 'Mes no detectado')} · ${fmtN(Object.keys(prods).length)} productos · ${fmtN(con)} con canje</b>
+        <div class="muted">${esc(f.name)} · ${fmtN(r.filas.length)} filas</div>
+        ${r.mes?'':'<p class="neg">No pude leer el mes del archivo; se guardará sin mes.</p>'}
+        <button class="full" onclick="importarCanje(this)">⬆ Importar política</button><div id="canje-avance" class="muted"></div></div>`;
+    } catch(e){ $('canje-prev').innerHTML = `<p class="neg">No pude leer el archivo: ${esc(e.message)}</p>`; }
+  }, 30);
+  rd.readAsArrayBuffer(f); input.value = '';
+}
+async function importarCanje(btn){
+  const r = S.nuevoCanje; if (!r) return;
+  btn.disabled = true; const L = 10000;
+  try {
+    let info;
+    for (let i = 0; i < r.filas.length; i += L) {
+      $('canje-avance').textContent = `Subiendo… ${Math.min(100, Math.round(100*i/r.filas.length))}%`;
+      info = await api('importarCanje', r.filas.slice(i, i+L), i===0, i+L >= r.filas.length, {mes:r.mes, etiqueta:r.etiqueta, archivo:r.archivo});
+    }
+    S.nuevoCanje = null; $('canje-prev').innerHTML = ''; $('canje-info').innerHTML = canjeTxt(info);
+    toast('✔ Política de canje '+(info.etiqueta||'')+' cargada', 4000);
+  } catch(e){ btn.disabled = false; $('canje-avance').innerHTML = `<span class="neg">Error: ${esc(e.message)}. Vuelve a intentar.</span>`; }
+}
+
+// ======================= PLANO =======================
+let ZOOM = 1;
+function verPlano(){ const i = $('plano-img'); if (!i.src) i.src = PLANO_URL; ZOOM = TACTIL ? 2 : 1; i.style.width = (ZOOM*100)+'%'; $('plano-modal').style.display = 'block'; }
+function cerrarPlano(){ $('plano-modal').style.display = 'none'; }
+function zoomPlano(d){ ZOOM = Math.min(4, Math.max(1, ZOOM + d)); $('plano-img').style.width = (ZOOM*100)+'%'; }
+
+window.addEventListener('online', flush);
+init();
+</script>
+</body>
+</html>
